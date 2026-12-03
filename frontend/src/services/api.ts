@@ -1,0 +1,230 @@
+const API_URL = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
+
+export interface Formula {
+  id: string;
+  name: string;
+  category: string;
+  formula: string;
+  definition: string;
+  symbols: string[];
+  example: string;
+  application: string;
+}
+
+export interface RegressionResult {
+  model_id: string;
+  dataset: {
+    filename: string;
+    rows: number;
+    columns: string[];
+    feature_columns: string[];
+    target_column: string;
+    training_rows: number;
+    testing_rows: number;
+    missing_values: number;
+  };
+  parameters: Record<string, number | boolean>;
+  metrics: Record<"mae" | "mse" | "rmse" | "r2", number>;
+  predictions: { row: number; actual: number; predicted: number; residual: number }[];
+  training_progress: { loss: number[]; iterations: number; converged: boolean };
+  note: string;
+}
+
+export interface BusinessPricingResult {
+  product_name: string;
+  target_market: string | null;
+  fixed_costs: Record<string, number>;
+  fixed_cost_total: number;
+  variable_costs_per_unit: Record<string, number>;
+  variable_cost_per_unit: number;
+  variable_cost_total_at_planned_production: number;
+  variable_cost_total_at_target_sales: number;
+  planned_production_units: number;
+  target_sales_units: number;
+  fixed_cost_per_unit: number;
+  cost_per_unit: number;
+  minimum_price: number | null;
+  pricing_goal: {
+    method: "markup" | "margin" | "profit_per_unit" | "total_profit";
+    target: number | null;
+    suggested_price: number | null;
+  };
+  market_reference: {
+    price: number;
+    source: string;
+    below_minimum: boolean | null;
+  } | null;
+  price_options: {
+    name: string;
+    price: number;
+    unit_profit_at_planned_capacity: number;
+    projected_profit: number | null;
+    below_minimum: boolean;
+  }[];
+  break_even: {
+    status: "price_missing" | "no_positive_contribution" | "available";
+    unit_contribution: number | null;
+    units_exact: number | null;
+    units_to_sell: number | null;
+    revenue_exact: number | null;
+    revenue_to_break_even: number | null;
+    exceeds_planned_capacity: boolean | null;
+  };
+  target_profit: {
+    status: "not_requested" | "selling_price_required" | "no_positive_contribution" | "available";
+    units_to_sell: number | null;
+    exceeds_planned_capacity: boolean | null;
+  };
+  projection: {
+    selling_price: number | null;
+    sales_units: number;
+    revenue: number | null;
+    total_cost: number | null;
+    profit: number | null;
+    margin_percent: number | null;
+  };
+  scenario: {
+    active: boolean;
+    variable_cost_increase_percent: number | null;
+    selling_price_change_percent: number | null;
+    variable_cost_per_unit: number;
+    selling_price: number | null;
+    cost_per_unit: number;
+    projected_profit: number | null;
+    break_even: BusinessPricingResult["break_even"];
+  };
+  curve: {
+    quantity: number;
+    profit: number | null;
+    scenario_profit: number | null;
+  }[];
+}
+
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+function apiErrorMessage(body: unknown, status: number): string {
+  const detail =
+    typeof body === "object" && body !== null && "detail" in body
+      ? body.detail
+      : undefined;
+
+  if (Array.isArray(detail)) {
+    const customMessage = detail
+      .flatMap((item) =>
+        typeof item === "object" && item !== null && "msg" in item && typeof item.msg === "string"
+          ? [item.msg]
+          : [],
+      )
+      .find((message) => message.startsWith("Value error, "));
+    if (customMessage) return customMessage.replace("Value error, ", "");
+    const fields = [
+      ...new Set(
+        detail.flatMap((item) => {
+          if (typeof item !== "object" || item === null || !("loc" in item) || !Array.isArray(item.loc)) {
+            return [];
+          }
+          return item.loc.filter(
+            (part: unknown): part is string =>
+              typeof part === "string" && !["body", "query", "path"].includes(part),
+          );
+        }),
+      ),
+    ];
+    const fieldLabels: Record<string, string> = {
+      product_name: "nama produk",
+      target_market: "target pasar",
+      fixed_rent: "biaya sewa",
+      fixed_labor: "gaji tetap",
+      fixed_utilities: "biaya utilitas",
+      fixed_equipment: "peralatan dan penyusutan",
+      fixed_other: "biaya tetap lainnya",
+      variable_materials: "bahan baku per unit",
+      variable_production: "biaya produksi per unit",
+      variable_labor: "tenaga kerja per unit",
+      variable_packaging: "kemasan per unit",
+      variable_shipping: "pengiriman per unit",
+      variable_other: "biaya variabel lainnya",
+      planned_production_units: "rencana produksi",
+      target_sales_units: "target penjualan",
+      selling_price: "harga jual",
+      pricing_method: "metode target harga",
+      pricing_target: "nilai target harga",
+      similar_price_low: "harga produk sejenis terendah",
+      similar_price_high: "harga produk sejenis tertinggi",
+      acceptable_price_low: "harga terjangkau terendah",
+      acceptable_price_high: "harga terjangkau tertinggi",
+      competitor_price: "harga pesaing",
+      scenario_variable_cost_increase_percent: "perubahan biaya variabel",
+      scenario_selling_price_change_percent: "perubahan harga jual",
+    };
+    const fieldContext = fields.length
+      ? ` pada: ${fields.map((field) => fieldLabels[field] ?? field).join(", ")}`
+      : "";
+    return `Data masukan tidak valid${fieldContext}. Periksa kembali nilai yang dimasukkan.`;
+  }
+  if (typeof detail === "string") {
+    const translations: Record<string, string> = {
+      "Demand quantity must be greater than zero to calculate price elasticity.":
+        "Kuantitas permintaan harus lebih besar dari nol untuk menghitung elastisitas harga.",
+      "maximum_quantity must be at least minimum_quantity.":
+        "Kuantitas maksimum harus sama dengan atau lebih besar dari kuantitas minimum.",
+    };
+    return translations[detail] ?? detail;
+  }
+  return `Permintaan gagal (${status}).`;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, init);
+  } catch (error) {
+    if (error instanceof Error) {
+      throw new ApiError(`Backend tidak dapat dihubungi. Jalankan API di ${API_URL}.`, 0);
+    }
+    throw new ApiError(`Backend tidak dapat dihubungi di ${API_URL}.`, 0);
+  }
+  const body: unknown = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new ApiError(apiErrorMessage(body, response.status), response.status);
+  }
+  return body as T;
+}
+
+export function getHealth() {
+  return request<{ status: string; engine: string; melba_version: string }>("/api/health");
+}
+
+export function getFormulas() {
+  return request<Formula[]>("/api/formulas");
+}
+
+export function analyzeCsv(file: File, fields: Record<string, string | number | boolean>) {
+  const data = new FormData();
+  data.append("file", file);
+  Object.entries(fields).forEach(([key, value]) => data.append(key, String(value)));
+  return request<RegressionResult>("/api/regression/analyze", { method: "POST", body: data });
+}
+
+export function predict(modelId: string, rows: number[][]) {
+  return request<{ predictions: number[]; feature_columns: string[] }>("/api/regression/predict", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model_id: modelId, rows }),
+  });
+}
+
+export function postEconomics<T>(endpoint: string, payload: object) {
+  return request<T>(`/api/economics/${endpoint}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
