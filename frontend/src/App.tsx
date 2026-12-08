@@ -146,15 +146,6 @@ class PageErrorBoundary extends Component<{ children: ReactNode }, { failed: boo
   }
 }
 
-function BackendPill({ status, version }: { status: "checking" | "online" | "offline"; version?: string }) {
-  return (
-    <span className={`backend-pill backend-${status}`} title="Status koneksi ke API FastAPI">
-      <i />
-      {status === "checking" ? "Menghubungkan API" : status === "online" ? `API aktif · MELBA ${version}` : "API tidak aktif"}
-    </span>
-  );
-}
-
 function AppShell() {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -176,7 +167,7 @@ function AppShell() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="sidebar-engine"><span className="engine-icon"><Zap size={15} /></span><div><b>Mesin MELBA</b><small>Versi {MELBA_VERSION}</small></div><i className="engine-dot" /></div>
+          <div className="sidebar-engine"><span className="engine-icon"><Zap size={15} /></span><div><b>Mesin MELBA</b><small>Versi {version ?? MELBA_VERSION}{status === "offline" ? " · API mati" : ""}</small></div><i className={`engine-dot engine-${status}`} title={status === "online" ? "API aktif" : status === "offline" ? "API tidak aktif" : "Menghubungkan API"} /></div>
           <a className="sidebar-github" href="https://github.com/NezzyGremory/MELBA" target="_blank" rel="noreferrer"><Github size={15} /> Repositori <ExternalLink size={12} /></a>
         </div>
       </aside>
@@ -185,7 +176,7 @@ function AppShell() {
         <header className="app-topbar">
           <button className="mobile-menu-button" onClick={() => setMenuOpen(true)} aria-label="Buka menu"><Menu size={20} /></button>
           <div className="breadcrumb"><span>Workspace</span><span>/</span><b>{navItems.find((item) => item.to === location.pathname)?.label ?? "Ringkasan"}</b></div>
-          <div className="topbar-right"><Link className="topbar-home-link" to="/" aria-label="Kembali ke laman utama"><Home size={15} /><span>Laman utama</span></Link><BackendPill status={status} version={version} /><a className="topbar-docs" href="https://github.com/NezzyGremory/MELBA/tree/main/docs" target="_blank" rel="noreferrer"><BookOpen size={15} /> Dokumentasi</a></div>
+          <div className="topbar-right"><Link className="topbar-home-link" to="/" aria-label="Kembali ke laman utama"><Home size={15} /><span>Laman utama</span></Link><a className="topbar-docs" href="https://github.com/NezzyGremory/MELBA/tree/main/docs" target="_blank" rel="noreferrer"><BookOpen size={15} /> Dokumentasi</a></div>
         </header>
         <main className="app-content"><PageErrorBoundary key={location.pathname}><Outlet context={{ status, version } satisfies BackendStatus} /></PageErrorBoundary></main>
       </div>
@@ -287,7 +278,7 @@ function Overview() {
   const quick = navItems.slice(1);
   return (
     <div className="page-stack">
-      <PageTitle eyebrow="MELBA WORKSPACE" title="Memahami bisnis melalui matematika." description="Ruang belajar dan eksperimen untuk Machine Learning dan matematika bisnis." action={<BackendPill status={status} version={version} />} />
+      <PageTitle eyebrow="MELBA WORKSPACE" title="Memahami bisnis melalui matematika." description="Ruang belajar dan eksperimen untuk Machine Learning dan matematika bisnis." />
       <div className="welcome-panel"><div className="welcome-copy"><span className="welcome-label"><BookOpen size={13} /> IKHTISAR PLATFORM</span><h2>Dari pola data<br />ke pemahaman bisnis.</h2><p>Mulai dengan data historis atau coba fungsi ekonomi secara terpisah. Hasil dihitung oleh backend menggunakan library MELBA.</p><Link className="welcome-action" to="/app/regression">Buka Regression Studio <ArrowRight size={15} /></Link></div><div className="welcome-art" aria-hidden="true"><div className="welcome-orbit orbit-a" /><div className="welcome-orbit orbit-b" /><div className="welcome-core"><img className="welcome-logo" src={melbaLogo} alt="" /></div><div className="art-node node-top"><BrainCircuit size={18} /></div><div className="art-node node-bottom"><Calculator size={18} /></div></div></div>
       <div className="section-title-row"><div><h2>Jelajahi mesin</h2><p>Pilih ruang kerja sesuai yang ingin dipelajari.</p></div><span className="section-count">02 MESIN</span></div>
       <div className="overview-engines"><Link to="/app/regression" className="overview-engine"><span className="overview-engine-icon"><BrainCircuit /></span><div><small>MESIN REGRESI</small><h3>Regression Studio</h3><p>Unggah CSV, tentukan fitur, latih model, dan lihat metrik dari data pengujian.</p><span className="engine-link">Buka studio <ArrowRight size={14} /></span></div><ArrowUpRight className="engine-corner" size={18} /></Link><Link to="/app/economics" className="overview-engine"><span className="overview-engine-icon icon-electric"><Calculator /></span><div><small>MATEMATIKA BISNIS</small><h3>Kalkulator Ekonomi</h3><p>Hitung fungsi pasar, biaya, pendapatan, turunan, profit, dan elastisitas.</p><span className="engine-link">Buka kalkulator <ArrowRight size={14} /></span></div><ArrowUpRight className="engine-corner" size={18} /></Link></div>

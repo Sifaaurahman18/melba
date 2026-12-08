@@ -231,6 +231,8 @@ a { color: inherit; text-decoration: none; }
 .sidebar-engine b { display: block; color: #293951; font-size: 13px; }
 .sidebar-engine small { display: block; margin-top: 3px; color: #8996a9; font-size: 12px; }
 .engine-dot { width: 6px; height: 6px; margin-left: auto; border-radius: 50%; background: #34c598; }
+.engine-dot.engine-offline { background: #d9776d; }
+.engine-dot.engine-checking { background: #d6aa38; }
 .sidebar-github { display: flex; align-items: center; gap: 7px; padding: 12px 8px 2px; color: #78869c; font-size: 13px; }
 .sidebar-github svg:last-child { margin-left: auto; }.sidebar-github:hover { color: var(--blue); }
 .app-main { min-width: 0; width: calc(100% - 234px); min-height: 100vh; margin-left: 234px; }
