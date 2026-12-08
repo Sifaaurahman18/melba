@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app, get_allowed_origins
@@ -22,7 +23,7 @@ def test_cors_includes_configured_deployment_origins(monkeypatch):
 def test_health_uses_installed_melba_engine():
     response = client.get("/api/health")
     assert response.status_code == 200
-    assert response.json()["melba_version"] == "0.2.0"
+    assert response.json()["melba_version"] == "0.3.0"
 
 
 def test_cost_revenue_profit_uses_example_values():
@@ -250,7 +251,7 @@ def test_regression_uses_held_out_rows_and_returns_predictable_model():
     assert set(result["metrics"]) == {"mae", "mse", "rmse", "r2"}
     prediction = client.post(
         "/api/regression/predict",
-        json={"model_id": result["model_id"], "rows": [[45]]},
+        json={"model": result["model"], "rows": [[45]]},
     )
     assert prediction.status_code == 200
     assert len(prediction.json()["predictions"]) == 1
@@ -313,20 +314,72 @@ def test_blank_cells_in_unselected_text_column_are_allowed():
     assert _analyze(csv_text).status_code == 200
 
 
-def test_analyze_can_return_predictions_without_server_state():
-    first = _analyze(_rows(12), prediction_rows="[[20]]").json()
-    second = _analyze(_rows(12), prediction_rows="[[20]]").json()
-    assert first["custom_predictions"] == second["custom_predictions"]
-    assert len(first["custom_predictions"]) == 1
-    assert _analyze(_rows(12), prediction_rows="[[1, 2]]").status_code == 422
+def test_prediction_is_stateless_and_matches_training_predictions():
+    result = _analyze(_rows(12)).json()
+    document = result["model"]
+    assert document["format"] == "melba-model"
+    assert document["melba_version"] == "0.3.0"
+    rows = [[row["row"] + 1] for row in result["predictions"]]  # x = row index + 1
+    response = client.post("/api/regression/predict", json={"model": document, "rows": rows})
+    assert response.status_code == 200, response.text
+    assert response.json()["feature_columns"] == ["x"]
+    expected = [row["predicted"] for row in result["predictions"]]
+    assert response.json()["predictions"] == pytest.approx(expected, rel=1e-12)
 
 
-def test_stored_models_are_capped():
-    from app.routers import regression
+def test_prediction_rejects_tampered_model_and_wrong_arity():
+    document = _analyze(_rows(12)).json()["model"]
+    assert client.post(
+        "/api/regression/predict", json={"model": document, "rows": [[1, 2]]}
+    ).status_code == 422
+    broken = {**document, "state": {**document["state"], "weights": [1.0]}}
+    response = client.post("/api/regression/predict", json={"model": broken, "rows": [[1]]})
+    assert response.status_code == 422
+    assert "Model tidak valid" in response.json()["detail"]
 
-    for _ in range(regression.MAX_STORED_MODELS + 5):
-        assert _analyze(_rows(8), epochs="5").status_code == 200
-    assert len(regression._models) == regression.MAX_STORED_MODELS
+
+@pytest.mark.parametrize("solver", ["gd", "sgd", "adam"])
+def test_all_melba_solvers_train(solver):
+    response = _analyze(_rows(40), solver=solver, epochs="200", batch_size="8")
+    assert response.status_code == 200, response.text
+    assert response.json()["parameters"]["solver"] == solver
+    assert response.json()["metrics"]["r2"] > 0.9
+
+
+def test_early_stopping_reports_best_iteration_and_validation_curve():
+    progress = _analyze(
+        _rows(60), solver="adam", early_stopping="true", n_iter_no_change="5"
+    ).json()["training_progress"]
+    assert progress["validation_loss"]
+    assert isinstance(progress["best_iteration"], int)
+    assert isinstance(progress["stopped_early"], bool)
+
+
+def test_interpretation_and_cross_validation():
+    from app.routers.regression import CROSS_VALIDATION_FOLDS
+
+    csv_text = "a,b,y\n" + "".join(f"{i},{(i * 7) % 5},{3 * i + (i * 7) % 5}\n" for i in range(1, 41))
+    result = _analyze(csv_text, x_columns='["a","b"]', cross_validation="true").json()
+    importances = result["interpretation"]["feature_importances"]
+    assert {item["feature"] for item in importances} == {"a", "b"}
+    assert sum(item["importance"] for item in importances) == pytest.approx(1)
+    assert result["interpretation"]["terms"][0]["term"] in {"a", "b", "a^2", "b^2", "a*b"}
+    cv = result["cross_validation"]
+    assert cv["folds"] == CROSS_VALIDATION_FOLDS and len(cv["fold_r2"]) == CROSS_VALIDATION_FOLDS
+    too_small = _analyze(_rows(8), cross_validation="true")
+    assert too_small.status_code == 422 and "Validasi silang" in too_small.json()["detail"]
+
+
+def test_sample_dataset_is_melba_business_sales():
+    response = client.get("/api/regression/sample-dataset")
+    assert response.status_code == 200
+    lines = response.text.strip().splitlines()
+    assert lines[0] == "price,competitor_price,promotion_budget,store_size,customer_rating,holiday_season,units_sold"
+    assert len(lines) == 1001
+
+
+def test_invalid_solver_is_rejected():
+    assert _analyze(_rows(12), solver="newton").status_code == 422
 
 
 def test_optimization_with_equal_bounds_has_single_candidate():

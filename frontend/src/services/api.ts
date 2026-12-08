@@ -17,8 +17,22 @@ export interface Formula {
   application: string;
 }
 
+export type MelbaSolver = "gd" | "sgd" | "adam";
+
+/** A fitted model in MELBA's JSON save format (`MELBA.save` / `MELBA.load`). */
+export type MelbaModelDocument = {
+  format: "melba-model";
+  format_version: number;
+  melba_version: string;
+  params: Record<string, unknown>;
+  state: Record<string, unknown>;
+};
+
+export type RegressionMetrics = Record<"mae" | "mse" | "rmse" | "r2", number>;
+
 export interface RegressionResult {
-  model_id: string;
+  model: MelbaModelDocument;
+  melba_version: string;
   dataset: {
     filename: string;
     rows: number;
@@ -29,11 +43,30 @@ export interface RegressionResult {
     testing_rows: number;
     missing_values: number;
   };
-  parameters: Record<string, number | boolean>;
-  metrics: Record<"mae" | "mse" | "rmse" | "r2", number>;
+  parameters: Record<string, number | boolean | string>;
+  metrics: RegressionMetrics;
   predictions: { row: number; actual: number; predicted: number; residual: number }[];
-  training_progress: { loss: number[]; iterations: number; converged: boolean };
-  custom_predictions?: number[] | null;
+  training_progress: {
+    loss: number[];
+    validation_loss: number[];
+    epochs_recorded: number;
+    iterations: number;
+    converged: boolean;
+    best_iteration: number | null;
+    stopped_early: boolean;
+  };
+  interpretation: {
+    feature_importances: { feature: string; importance: number }[];
+    terms: { term: string; coefficient: number }[];
+    term_count: number;
+  };
+  cross_validation: {
+    folds: number;
+    mean: RegressionMetrics;
+    std: RegressionMetrics;
+    fold_r2: number[];
+    train_r2_mean: number;
+  } | null;
   note: string;
 }
 
@@ -220,12 +253,24 @@ export function analyzeCsv(file: File, fields: Record<string, string | number | 
   return request<RegressionResult>("/api/regression/analyze", { method: "POST", body: data });
 }
 
-export function predict(modelId: string, rows: number[][]) {
+export function predict(model: MelbaModelDocument, rows: number[][]) {
   return request<{ predictions: number[]; feature_columns: string[] }>("/api/regression/predict", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model_id: modelId, rows }),
+    body: JSON.stringify({ model, rows }),
   });
+}
+
+/** MELBA's bundled 1,000-row synthetic business sales table, as CSV text. */
+export async function getSampleDataset(): Promise<string> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/api/regression/sample-dataset`);
+  } catch {
+    throw new ApiError(`Backend tidak dapat dihubungi di ${API_URL}.`, 0);
+  }
+  if (!response.ok) throw new ApiError(`Dataset contoh gagal dimuat (${response.status}).`, response.status);
+  return response.text();
 }
 
 export function postEconomics<T>(endpoint: string, payload: object) {

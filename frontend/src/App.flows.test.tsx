@@ -12,6 +12,7 @@ vi.mock("./services/api", async (importOriginal) => {
     postEconomics: vi.fn(),
     analyzeCsv: vi.fn(),
     predict: vi.fn(),
+    getSampleDataset: vi.fn(),
   };
 });
 
@@ -26,13 +27,18 @@ function uploadCsv(container: HTMLElement, text: string, name = "data.csv") {
   fireEvent.change(input, { target: { files: [new File([text], name, { type: "text/csv" })] } });
 }
 
+const modelDocument: api.MelbaModelDocument = { format: "melba-model", format_version: 1, melba_version: "0.3.0", params: {}, state: {} };
+
 const trainedResult: api.RegressionResult = {
-  model_id: "model-1",
+  model: modelDocument,
+  melba_version: "0.3.0",
   dataset: { filename: "data.csv", rows: 12, columns: ["x", "y"], feature_columns: ["x"], target_column: "y", training_rows: 9, testing_rows: 3, missing_values: 0 },
   parameters: {},
   metrics: { mae: 1, mse: 1, rmse: 1, r2: 0.9 },
   predictions: [{ row: 1, actual: 2, predicted: 2.1, residual: -0.1 }],
-  training_progress: { loss: [1, 0.5], iterations: 2, converged: true },
+  training_progress: { loss: [1, 0.5, 0.4], validation_loss: [1.1, 0.6, 0.7], epochs_recorded: 3, iterations: 2, converged: false, best_iteration: 1, stopped_early: true },
+  interpretation: { feature_importances: [{ feature: "x", importance: 1 }], terms: [{ term: "x", coefficient: 0.9 }, { term: "x^2", coefficient: -0.1 }], term_count: 2 },
+  cross_validation: { folds: 5, mean: { mae: 1, mse: 1, rmse: 1, r2: 0.88 }, std: { mae: 0, mse: 0, rmse: 0, r2: 0.02 }, fold_r2: [0.86, 0.87, 0.88, 0.89, 0.9], train_r2_mean: 0.9 },
   note: "Evaluasi.",
 };
 
@@ -54,7 +60,7 @@ describe("Kalkulator ekonomi", () => {
 });
 
 describe("Regression Studio", () => {
-  const csv = "produk,x,y\n" + Array.from({ length: 12 }, (_, i) => `Kopi,${i + 1},${(i + 1) * 2}`).join("\n");
+  const csv = "produk,x,y\n" + Array.from({ length: 20 }, (_, i) => `Kopi,${i + 1},${(i + 1) * 2}`).join("\n");
 
   it("menampilkan panduan data dan template CSV", () => {
     renderAt("/app/regression");
@@ -78,18 +84,31 @@ describe("Regression Studio", () => {
     expect(screen.getByRole("button", { name: /Latih model/ })).toBeDisabled();
   });
 
-  it("melatih ulang otomatis bila model hilang dari server saat prediksi", async () => {
-    mocked.analyzeCsv
-      .mockResolvedValueOnce(trainedResult)
-      .mockResolvedValueOnce({ ...trainedResult, model_id: "model-2", custom_predictions: [42] });
-    mocked.predict.mockRejectedValue(new api.ApiError("Model tidak ditemukan", 404));
+  it("menampilkan hasil 0.3.0 dan memprediksi memakai model JSON", async () => {
+    mocked.analyzeCsv.mockResolvedValue(trainedResult);
+    mocked.predict.mockResolvedValue({ predictions: [42], feature_columns: ["x"] });
     const { container } = renderAt("/app/regression");
     uploadCsv(container, csv);
-    fireEvent.click(await screen.findByRole("button", { name: /Latih model/ }));
-    await waitFor(() => expect(mocked.analyzeCsv).toHaveBeenCalledTimes(1));
-    fireEvent.click(await screen.findByRole("button", { name: /Prediksi dengan MELBA/ }));
+    fireEvent.change(await screen.findByLabelText(/Algoritma pelatihan/), { target: { value: "adam" } });
+    fireEvent.click(screen.getByText("Validasi silang 5-fold"));
+    fireEvent.click(screen.getByRole("button", { name: /Latih model/ }));
 
+    expect(await screen.findByText("Kestabilan model")).toBeInTheDocument();
+    expect(screen.getByText(/bobot terbaik dari epoch 1/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Unduh model/ })).toBeInTheDocument();
+    expect(mocked.analyzeCsv).toHaveBeenCalledWith(expect.any(File), expect.objectContaining({ solver: "adam", cross_validation: "true" }));
+
+    fireEvent.click(screen.getByRole("button", { name: /Prediksi dengan MELBA/ }));
     expect(await screen.findByText("42")).toBeInTheDocument();
-    expect(mocked.analyzeCsv).toHaveBeenLastCalledWith(expect.any(File), expect.objectContaining({ prediction_rows: "[[0]]" }));
+    expect(mocked.predict).toHaveBeenCalledWith(modelDocument, [[0]]);
+  });
+
+  it("memuat data contoh bawaan MELBA dan memilih semua fitur numerik", async () => {
+    mocked.getSampleDataset.mockResolvedValue("price,store_size,units_sold\n" + Array.from({ length: 12 }, (_, i) => `${i},${i * 2},${i * 3}`).join("\n"));
+    renderAt("/app/regression");
+    fireEvent.click(screen.getByRole("button", { name: /Gunakan data contoh MELBA/ }));
+    expect(await screen.findByRole("checkbox", { name: /price/ })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: /store_size/ })).toBeChecked();
+    expect(screen.getByLabelText(/Variabel dependen/)).toHaveValue("units_sold");
   });
 });

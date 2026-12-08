@@ -13,6 +13,7 @@ import {
   ChevronDown,
   Code2,
   Database,
+  Download,
   ExternalLink,
   FileSpreadsheet,
   FlaskConical,
@@ -68,13 +69,18 @@ import {
   analyzeCsv,
   ApiError,
   getFormulas,
+  getSampleDataset,
   getHealth,
   postEconomics,
   predict,
   type BusinessPricingResult,
   type Formula,
+  type MelbaSolver,
   type RegressionResult,
 } from "./services/api";
+
+/** MELBA library version this web app is built for (vendor/MELBA). */
+const MELBA_VERSION = "0.3.0";
 
 const navItems = [
   { to: "/app", label: "Ringkasan", icon: Home, end: true },
@@ -170,7 +176,7 @@ function AppShell() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="sidebar-engine"><span className="engine-icon"><Zap size={15} /></span><div><b>Mesin MELBA</b><small>Versi 0.2.0</small></div><i className="engine-dot" /></div>
+          <div className="sidebar-engine"><span className="engine-icon"><Zap size={15} /></span><div><b>Mesin MELBA</b><small>Versi {MELBA_VERSION}</small></div><i className="engine-dot" /></div>
           <a className="sidebar-github" href="https://github.com/NezzyGremory/MELBA" target="_blank" rel="noreferrer"><Github size={15} /> Repositori <ExternalLink size={12} /></a>
         </div>
       </aside>
@@ -204,7 +210,7 @@ function Landing() {
             <h1>Memahami bisnis<br />melalui <span>matematika.</span></h1>
             <p>Platform pembelajaran interaktif yang menggabungkan analisis regresi dengan perhitungan ekonomi, sehingga data bisnis lebih mudah dianalisis, dipahami, dan dijelaskan.</p>
             <div className="hero-buttons"><a className="hero-button hero-button-primary" href="#features">Jelajahi fitur <ArrowRight size={16} /></a><button className="hero-button hero-button-secondary" onClick={() => navigate("/app")}>Mulai analisis <ArrowUpRight size={16} /></button></div>
-            <div className="hero-assurance"><span><ShieldCheck size={14} /> Mesin sumber terbuka</span><span><span className="live-dot" /> MELBA v0.2.0</span></div>
+            <div className="hero-assurance"><span><ShieldCheck size={14} /> Mesin sumber terbuka</span><span><span className="live-dot" /> MELBA v{MELBA_VERSION}</span></div>
           </div>
           <div className="hero-product" aria-label="Pratinjau aplikasi MELBA">
             <div className="mock-window">
@@ -246,13 +252,13 @@ function Landing() {
             </ul>
           </article>
         </div>
-        <div className="engine-grid"><article className="engine-card"><div className="engine-card-icon"><BrainCircuit size={21} /></div><div className="engine-card-no">MESIN 01</div><h3>Mesin Regresi</h3><p>Latih model Huber Regression pada fitur numerik, lalu evaluasi dengan MAE, MSE, RMSE, dan R² pada data pengujian terpisah.</p><div className="tag-row"><span>Huber loss</span><span>Ekspansi fitur</span><span>Gradient Descent</span></div></article><article className="engine-card engine-card-blue"><div className="engine-card-icon"><Calculator size={21} /></div><div className="engine-card-no">MESIN 02</div><h3>Matematika Bisnis</h3><p>Jalankan fungsi linear, turunan polinomial, analisis marginal, elastisitas, dan optimasi profit berbatas melalui library MELBA.</p><div className="tag-row"><span>Permintaan & penawaran</span><span>Profit</span><span>Elastisitas</span></div></article></div>
+        <div className="engine-grid"><article className="engine-card"><div className="engine-card-icon"><BrainCircuit size={21} /></div><div className="engine-card-no">MESIN 01</div><h3>Mesin Regresi</h3><p>Latih model Huber Regression dengan solver GD, SGD, atau Adam, lalu evaluasi dengan MAE, MSE, RMSE, R², dan validasi silang pada data terpisah.</p><div className="tag-row"><span>Huber loss</span><span>GD · SGD · Adam</span><span>Early stopping</span></div></article><article className="engine-card engine-card-blue"><div className="engine-card-icon"><Calculator size={21} /></div><div className="engine-card-no">MESIN 02</div><h3>Matematika Bisnis</h3><p>Jalankan fungsi linear, turunan polinomial, analisis marginal, elastisitas, dan optimasi profit berbatas melalui library MELBA.</p><div className="tag-row"><span>Permintaan & penawaran</span><span>Profit</span><span>Elastisitas</span></div></article></div>
         <div className="about-audience">
           <div><span className="landing-kicker">UNTUK SIAPA MELBA?</span><h3>Belajar, mengajar, dan mengeksplorasi usaha.</h3></div>
           <div className="audience-tags"><span>Mahasiswa</span><span>Pengajar</span><span>Pelaku UMKM</span><span>Penjual produk</span><span>Pemula analisis data</span></div>
         </div>
       </section>
-      <section className="landing-features" id="features"><div className="section-wrap"><div className="landing-kicker">02 / FITUR PLATFORM</div><div className="landing-section-head"><h2>Perangkat untuk mencoba konsep.</h2><p>Setiap kalkulasi dikirim ke backend. Hasilnya mengikuti data yang dimasukkan, bukan angka contoh yang ditampilkan sebagai hasil nyata.</p></div><div className="feature-grid"><Feature icon={<Database />} title="Studio data CSV" text="Unggah dataset, periksa kolom dan nilai kosong, lalu pilih fitur dan target yang akan dianalisis." /><Feature icon={<TrendingUp />} title="Regression Studio" text="Latih model Huber Regression, bandingkan prediksi dengan data uji, dan telaah MAE, MSE, RMSE, serta R²." /><Feature icon={<Calculator />} title="Kalkulator matematika bisnis" text="Eksplorasi permintaan, penawaran, keseimbangan pasar, biaya, pendapatan, profit, dan elastisitas." /><Feature icon={<BriefcaseBusiness />} title="BEP, HPP & harga jual" text="Rinci biaya tetap dan biaya per unit untuk menghitung titik impas, harga target, proyeksi, dan skenario." /><Feature icon={<Microscope />} title="Analisis marginal & optimasi" text="Pelajari turunan fungsi dan bandingkan kandidat keuntungan pada rentang produksi yang dipilih." /><Feature icon={<BookOpen />} title="Rumus dan pembelajaran" text="Baca definisi, simbol, contoh substitusi, dan penerapan rumus pada konteks bisnis." /><Feature icon={<FlaskConical />} title="Lab pengujian" text="Jalankan contoh uji untuk membandingkan hasil API dengan nilai harapan yang dihitung terpisah." /></div>
+      <section className="landing-features" id="features"><div className="section-wrap"><div className="landing-kicker">02 / FITUR PLATFORM</div><div className="landing-section-head"><h2>Perangkat untuk mencoba konsep.</h2><p>Setiap kalkulasi dikirim ke backend. Hasilnya mengikuti data yang dimasukkan, bukan angka contoh yang ditampilkan sebagai hasil nyata.</p></div><div className="feature-grid"><Feature icon={<Database />} title="Studio data CSV" text="Unggah dataset, periksa kolom dan nilai kosong, lalu pilih fitur dan target yang akan dianalisis." /><Feature icon={<TrendingUp />} title="Regression Studio" text="Latih model Huber Regression, bandingkan prediksi dengan data uji, lihat fitur paling berpengaruh, dan unduh model sebagai JSON." /><Feature icon={<Calculator />} title="Kalkulator matematika bisnis" text="Eksplorasi permintaan, penawaran, keseimbangan pasar, biaya, pendapatan, profit, dan elastisitas." /><Feature icon={<BriefcaseBusiness />} title="BEP, HPP & harga jual" text="Rinci biaya tetap dan biaya per unit untuk menghitung titik impas, harga target, proyeksi, dan skenario." /><Feature icon={<Microscope />} title="Analisis marginal & optimasi" text="Pelajari turunan fungsi dan bandingkan kandidat keuntungan pada rentang produksi yang dipilih." /><Feature icon={<BookOpen />} title="Rumus dan pembelajaran" text="Baca definisi, simbol, contoh substitusi, dan penerapan rumus pada konteks bisnis." /><Feature icon={<FlaskConical />} title="Lab pengujian" text="Jalankan contoh uji untuk membandingkan hasil API dengan nilai harapan yang dihitung terpisah." /></div>
         <div className="feature-note"><ShieldCheck size={17} /><p><b>Alat bantu belajar, bukan jaminan usaha.</b> Proyeksi dan simulasi bergantung pada data serta asumsi. Harga pasar tidak dicari atau dipastikan otomatis; gunakan informasi yang Anda ketahui.</p></div>
       </div></section>
       <section className="landing-how section-wrap" id="documentation">
@@ -301,8 +307,18 @@ type PreviewDataset = {
   missingColumns: string[];
 };
 
-type TrainingConfig = { learning_rate: number; epochs: number; random_state: number; quadratic_terms: boolean; l2_penalty: number; huber_delta: number; tolerance: number; train_ratio: number };
-type TrainingRequest = { file: File; features: string[]; target: string; config: TrainingConfig };
+type TrainingConfig = {
+  learning_rate: number; epochs: number; random_state: number; quadratic_terms: boolean; l2_penalty: number; huber_delta: number; tolerance: number; train_ratio: number;
+  solver: MelbaSolver; batch_size: number; momentum: number; early_stopping: boolean; validation_fraction: number; n_iter_no_change: number; shuffle: boolean; cross_validation: boolean;
+};
+
+const defaultTrainingConfig: TrainingConfig = { learning_rate: 0.5, epochs: 1000, random_state: 42, quadratic_terms: true, l2_penalty: 0.01, huber_delta: 1.345, tolerance: 1e-8, train_ratio: 0.8, solver: "gd", batch_size: 32, momentum: 0.9, early_stopping: false, validation_fraction: 0.1, n_iter_no_change: 10, shuffle: true, cross_validation: false };
+
+const solverOptions: { value: MelbaSolver; label: string; short: string; help: string }[] = [
+  { value: "gd", label: "Gradient descent penuh (GD) · bawaan", short: "GD", help: "GD memakai seluruh data latih di setiap langkah: stabil dan hasilnya sama persis dengan MELBA 0.2.0." },
+  { value: "sgd", label: "Mini-batch SGD + momentum", short: "SGD", help: "SGD memperbarui bobot per mini-batch dengan momentum. Cocok untuk data besar; hasil sedikit bervariasi sesuai urutan batch." },
+  { value: "adam", label: "Adam (mini-batch adaptif)", short: "Adam", help: "Adam menyesuaikan langkah tiap bobot secara otomatis. Sering konvergen cepat; kombinasikan dengan early stopping." },
+];
 
 const demoCsv = "promotion_budget,price,operating_cost,sales\n0,48,700,45\n10,45,710,62\n20,43,680,80\n30,40,720,94\n40,38,690,112\n50,35,730,128\n60,33,710,149\n70,31,750,162\n80,29,730,185\n90,27,780,198\n100,25,760,218\n110,23,800,235";
 
@@ -311,8 +327,8 @@ const csvTemplate = "bulan,biaya_promosi,harga_jual,jumlah_pelanggan,penjualan\n
 /** Smallest row count giving at least 2 training and 2 testing rows (mirrors the backend). */
 function minimumRowsForSplit(trainRatio: number) {
   for (let rows = 4; ; rows += 1) {
-    const training = Math.floor(rows * trainRatio);
-    if (training >= 2 && rows - training >= 2) return rows;
+    const testing = Math.ceil((1 - trainRatio) * rows); // same rule as melba.model_selection.train_test_split
+    if (rows - testing >= 2 && testing >= 2) return rows;
   }
 }
 
@@ -365,10 +381,10 @@ function RegressionStudio() {
   const [preview, setPreview] = useState<PreviewDataset | null>(null);
   const [features, setFeatures] = useState<string[]>([]);
   const [target, setTarget] = useState("");
-  const [config, setConfig] = useState<TrainingConfig>({ learning_rate: 0.5, epochs: 1000, random_state: 42, quadratic_terms: true, l2_penalty: 0.01, huber_delta: 1.345, tolerance: 1e-8, train_ratio: 0.8 });
+  const [config, setConfig] = useState<TrainingConfig>(defaultTrainingConfig);
   const [result, setResult] = useState<RegressionResult | null>(null);
-  const [trainedWith, setTrainedWith] = useState<TrainingRequest | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sampleBusy, setSampleBusy] = useState(false);
   const [error, setError] = useState("");
   const [predictionValues, setPredictionValues] = useState<number[]>([]);
   const [newPrediction, setNewPrediction] = useState<number[] | null>(null);
@@ -376,14 +392,16 @@ function RegressionStudio() {
 
   const minimumRows = minimumRowsForSplit(config.train_ratio);
   const tooFewRows = preview !== null && preview.rowCount < minimumRows;
+  const trainingRows = preview ? preview.rowCount - Math.ceil((1 - config.train_ratio) * preview.rowCount) : 0;
+  const crossValidationTooSmall = config.cross_validation && preview !== null && trainingRows < 10;
   const selectedMissing = preview ? preview.missingColumns.filter((column) => column === target || features.includes(column)) : [];
   const ignoredMissing = preview ? preview.missingColumns.filter((column) => !selectedMissing.includes(column)) : [];
   const textColumns = preview ? preview.headers.filter((column) => !preview.numericColumns.includes(column) && !preview.missingColumns.includes(column)) : [];
+  const update = <K extends keyof TrainingConfig>(key: K, value: TrainingConfig[K]) => setConfig((current) => ({ ...current, [key]: value }));
 
   function loadCsv(selected: File | null) {
     setError("");
     setResult(null);
-    setTrainedWith(null);
     setNewPrediction(null);
     setFile(selected);
     setPreview(null);
@@ -424,23 +442,25 @@ function RegressionStudio() {
           setError("CSV perlu minimal 2 kolom berisi angka: satu sebagai target dan minimal satu sebagai fitur. Periksa simbol seperti \"Rp\" atau \"%\" di dalam sel.");
           return;
         }
-        setFeatures([numericColumns[0]]);
-        setTarget(numericColumns[numericColumns.length - 1]);
+        const defaultTarget = numericColumns[numericColumns.length - 1];
+        setTarget(defaultTarget);
+        setFeatures(numericColumns.filter((column) => column !== defaultTarget && !missingColumns.includes(column)).slice(0, 20));
       },
       error: () => setError("CSV gagal dibaca."),
     });
   }
 
-  function selectDemo() {
-    loadCsv(new File([demoCsv], "melba-demo-simulasi.csv", { type: "text/csv" }));
-  }
-
-  function trainingFields(request: TrainingRequest) {
-    return {
-      x_columns: JSON.stringify(request.features),
-      y_column: request.target,
-      ...Object.fromEntries(Object.entries(request.config).map(([key, value]) => [key, String(value)])),
-    };
+  async function selectSample() {
+    setSampleBusy(true);
+    try {
+      const csv = await getSampleDataset();
+      loadCsv(new File([csv], "melba-business-sales.csv", { type: "text/csv" }));
+    } catch {
+      // Backend unreachable: fall back to the small embedded demo so the page stays usable.
+      loadCsv(new File([demoCsv], "melba-demo-simulasi.csv", { type: "text/csv" }));
+    } finally {
+      setSampleBusy(false);
+    }
   }
 
   async function train() {
@@ -452,15 +472,17 @@ function RegressionStudio() {
       setError(`Dataset hanya ${preview?.rowCount} baris; diperlukan minimal ${minimumRows} baris untuk proporsi data uji ini.`);
       return;
     }
-    const request: TrainingRequest = { file, features, target, config };
     setBusy(true);
     setError("");
     setResult(null);
     setNewPrediction(null);
     try {
-      const trained = await analyzeCsv(file, trainingFields(request));
+      const trained = await analyzeCsv(file, {
+        x_columns: JSON.stringify(features),
+        y_column: target,
+        ...Object.fromEntries(Object.entries(config).map(([key, value]) => [key, String(value)])),
+      });
       setResult(trained);
-      setTrainedWith(request);
       setPredictionValues(trained.dataset.feature_columns.map(() => 0));
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Analisis gagal diproses.");
@@ -474,22 +496,12 @@ function RegressionStudio() {
     setPredictBusy(true);
     setError("");
     try {
-      const response = await predict(result.model_id, [predictionValues]);
+      // Stateless: the fitted model travels as MELBA's JSON format, so prediction
+      // works even after the server restarts or on another serverless instance.
+      const response = await predict(result.model, [predictionValues]);
       setNewPrediction(response.predictions);
     } catch (caught) {
-      if (caught instanceof ApiError && caught.status === 404 && trainedWith) {
-        // The server restarted or another instance answered: retrain deterministically
-        // with the same data and settings, and predict in the same request.
-        try {
-          const retrained = await analyzeCsv(trainedWith.file, { ...trainingFields(trainedWith), prediction_rows: JSON.stringify([predictionValues]) });
-          setResult(retrained);
-          setNewPrediction(retrained.custom_predictions ?? null);
-        } catch (retryError) {
-          setError(retryError instanceof ApiError ? retryError.message : "Prediksi gagal diproses.");
-        }
-      } else {
-        setError(caught instanceof ApiError ? caught.message : "Prediksi gagal diproses.");
-      }
+      setError(caught instanceof ApiError ? caught.message : "Prediksi gagal diproses.");
     } finally {
       setPredictBusy(false);
     }
@@ -497,17 +509,18 @@ function RegressionStudio() {
 
   return (
     <div className="page-stack">
-      <PageTitle eyebrow="MESIN REGRESI" title="Regression Studio" description="Unggah data historis, pilih fitur dan target, lalu evaluasi model MELBA pada data pengujian yang dipisahkan." action={<span className="version-chip"><BrainCircuit size={14} /> MELBA · 0.2.0</span>} />
+      <PageTitle eyebrow="MESIN REGRESI" title="Regression Studio" description="Unggah data historis, pilih fitur dan target, lalu evaluasi model MELBA pada data pengujian yang dipisahkan." action={<span className="version-chip"><BrainCircuit size={14} /> MELBA · {MELBA_VERSION}</span>} />
       <div className="studio-grid">
         <div className="studio-left">
           <Card className="upload-card">
-            <div className="card-heading"><div><span className="card-step">01 / DATASET</span><h2>Unggah dataset</h2></div><button className="text-button" onClick={selectDemo}><FileSpreadsheet size={14} /> Gunakan data contoh</button></div>
+            <div className="card-heading"><div><span className="card-step">01 / DATASET</span><h2>Unggah dataset</h2></div><button className="text-button" onClick={selectSample} disabled={sampleBusy}>{sampleBusy ? <LoaderCircle className="spin" size={14} /> : <FileSpreadsheet size={14} />} Gunakan data contoh MELBA</button></div>
             <label className="upload-zone">
               <input type="file" accept=".csv,text/csv" onChange={(event) => { loadCsv(event.target.files?.[0] ?? null); event.target.value = ""; }} />
               <span className="upload-symbol"><Upload size={19} /></span>
               <b>{file?.name ?? "Letakkan file CSV di sini, atau telusuri"}</b>
               <small>{file ? `${preview?.rowCount ?? 0} baris · file CSV · ${(file.size / 1024).toFixed(1)} KB` : "Data usaha numerik · Format CSV · Maksimal 5 MB · 10.000 baris"}</small>
             </label>
+            {file?.name === "melba-business-sales.csv" && <Notice tone="info">Data contoh bawaan MELBA {MELBA_VERSION}: 1.000 minggu-toko sintetis (harga, harga pesaing, promosi, ukuran toko, rating, musim liburan) dengan target <b>units_sold</b>. Bukan data perusahaan nyata.</Notice>}
             {preview && <div className="dataset-summary"><span><FileSpreadsheet size={14} /> {preview.rowCount} baris terdeteksi</span><span>{preview.headers.length} kolom · {preview.numericColumns.length} numerik</span><span className={selectedMissing.length ? "summary-warn" : "summary-ok"}>{selectedMissing.length ? "Ada sel kosong di kolom terpilih" : "Kolom terpilih lengkap"}</span></div>}
             {preview && <div className="table-scroll"><table className="data-table"><thead><tr>{preview.headers.map((header) => <th key={header}>{header}</th>)}</tr></thead><tbody>{preview.rows.map((row, index) => <tr key={index}>{preview.headers.map((header, column) => <td key={header}>{row[column] || <span className="missing-cell">kosong</span>}</td>)}</tr>)}</tbody></table></div>}
           </Card>
@@ -520,31 +533,45 @@ function RegressionStudio() {
             })}</div>
             <label className="field-label" htmlFor="target-select">Variabel dependen (Y)<small>Angka yang ingin diprediksi, misalnya penjualan.</small></label>
             <div className="select-wrap"><select id="target-select" value={target} onChange={(event) => { setTarget(event.target.value); setFeatures((current) => current.filter((feature) => feature !== event.target.value)); }}><option value="">Pilih target</option>{preview.numericColumns.filter((column) => !features.includes(column)).map((column) => <option value={column} key={column}>{column}</option>)}</select><ChevronDown size={15} /></div>
+            {features.length > 20 && <Notice tone="error">Maksimal 20 fitur. Kurangi pilihan fitur.</Notice>}
             {textColumns.length > 0 && <Notice tone="info">Kolom teks ({textColumns.join(", ")}) tidak dipakai dalam pelatihan. Jika kolom tersebut seharusnya angka, hapus simbol seperti "Rp", "%", atau satuan di dalam sel.</Notice>}
             {selectedMissing.length > 0 && <Notice tone="error">Kolom terpilih memiliki sel kosong: {selectedMissing.join(", ")}. MELBA tidak mengisi nilai yang hilang secara otomatis; lengkapi data atau pilih kolom lain.</Notice>}
             {ignoredMissing.length > 0 && selectedMissing.length === 0 && <Notice tone="info">Sel kosong pada kolom yang tidak dipilih ({ignoredMissing.join(", ")}) diabaikan.</Notice>}
             {tooFewRows && <Notice tone="error">Dataset berisi {preview.rowCount} baris. Dengan proporsi data uji {Math.round((1 - config.train_ratio) * 100)}%, diperlukan minimal {minimumRows} baris (disarankan 10 atau lebih).</Notice>}
           </Card>}
           {preview && <Card>
-            <div className="card-heading"><div><span className="card-step">03 / KONFIGURASI</span><h2>Parameter model</h2></div><span className="subtle-label">Pengaturan bawaan MELBA</span></div>
+            <div className="card-heading"><div><span className="card-step">03 / KONFIGURASI</span><h2>Parameter model</h2></div><span className="subtle-label">MELBA {MELBA_VERSION}</span></div>
             <div className="form-grid">
-              <NumberField label="Kecepatan belajar (learning rate)" value={config.learning_rate} min={0.0001} max={1} step={0.05} onChange={(value) => setConfig({ ...config, learning_rate: value })} />
-              <NumberField label="Epoch" value={config.epochs} min={1} max={10000} step={100} onChange={(value) => setConfig({ ...config, epochs: value })} />
-              <NumberField label="Penalti L2" value={config.l2_penalty} min={0} step={0.01} onChange={(value) => setConfig({ ...config, l2_penalty: value })} />
-              <NumberField label="Delta Huber" value={config.huber_delta} min={0.0001} step={0.1} onChange={(value) => setConfig({ ...config, huber_delta: value })} />
-              <NumberField label="Nilai acak (random state)" value={config.random_state} min={0} step={1} onChange={(value) => setConfig({ ...config, random_state: value })} />
-              <label className="field-label">Proporsi data pengujian<select className="field-control" value={config.train_ratio} onChange={(event) => setConfig({ ...config, train_ratio: Number(event.target.value) })}><option value={0.8}>20% · data uji</option><option value={0.75}>25% · data uji</option><option value={0.7}>30% · data uji</option></select></label>
+              <label className="field-label">Algoritma pelatihan (solver)<select className="field-control" value={config.solver} onChange={(event) => update("solver", event.target.value as MelbaSolver)}>{solverOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+              <label className="field-label">Proporsi data pengujian<select className="field-control" value={config.train_ratio} onChange={(event) => update("train_ratio", Number(event.target.value))}><option value={0.8}>20% · data uji</option><option value={0.75}>25% · data uji</option><option value={0.7}>30% · data uji</option></select></label>
             </div>
-            <label className="toggle-setting"><input type="checkbox" checked={config.quadratic_terms} onChange={(event) => setConfig({ ...config, quadratic_terms: event.target.checked })} /><span><b>Ekspansi fitur kuadrat</b><small>Fitur kuadrat dan interaksi pasangan — perilaku asli model MELBA.</small></span></label>
-            <div className="field-help">Toleransi mengikuti nilai bawaan API (1e-8). Huber loss dan full-batch Gradient Descent merupakan bagian dari model MELBA.</div>
-            <Button className="wide-button" onClick={train} disabled={busy || !file || !features.length || !target || tooFewRows || selectedMissing.length > 0}>{busy ? <><LoaderCircle className="spin" size={16} /> Melatih MELBA…</> : <><Play size={15} /> Latih model dan uji pada data terpisah</>}</Button>
+            <div className="field-help">{solverOptions.find((option) => option.value === config.solver)?.help}</div>
+            <div className="form-grid">
+              <NumberField label={config.solver === "adam" ? "Learning rate (langkah = nilai × 0,02)" : "Kecepatan belajar (learning rate)"} value={config.learning_rate} min={0.0001} max={1} step={0.05} onChange={(value) => update("learning_rate", value)} />
+              <NumberField label="Epoch maksimum" value={config.epochs} min={1} max={10000} step={100} onChange={(value) => update("epochs", value)} />
+              {config.solver !== "gd" && <NumberField label="Ukuran batch" value={config.batch_size} min={1} max={10000} step={8} onChange={(value) => update("batch_size", value)} />}
+              {config.solver === "sgd" && <NumberField label="Momentum (0 – 0,99)" value={config.momentum} min={0} max={0.99} step={0.05} onChange={(value) => update("momentum", value)} />}
+              <NumberField label="Penalti L2" value={config.l2_penalty} min={0} step={0.01} onChange={(value) => update("l2_penalty", value)} />
+              <NumberField label="Delta Huber" value={config.huber_delta} min={0.0001} step={0.1} onChange={(value) => update("huber_delta", value)} />
+              <NumberField label="Nilai acak (random state)" value={config.random_state} min={0} step={1} onChange={(value) => update("random_state", value)} />
+            </div>
+            <label className="toggle-setting"><input type="checkbox" checked={config.quadratic_terms} onChange={(event) => update("quadratic_terms", event.target.checked)} /><span><b>Ekspansi fitur kuadrat</b><small>Menambah suku kuadrat dan interaksi pasangan agar model menangkap kelengkungan.</small></span></label>
+            <label className="toggle-setting"><input type="checkbox" checked={config.early_stopping} onChange={(event) => update("early_stopping", event.target.checked)} /><span><b>Early stopping</b><small>Sisihkan sebagian data latih untuk validasi, hentikan pelatihan saat tidak membaik, dan simpan bobot terbaik.</small></span></label>
+            {config.early_stopping && <div className="form-grid nested-settings">
+              <label className="field-label">Porsi validasi<select className="field-control" value={config.validation_fraction} onChange={(event) => update("validation_fraction", Number(event.target.value))}><option value={0.1}>10% data latih</option><option value={0.15}>15% data latih</option><option value={0.2}>20% data latih</option></select></label>
+              <NumberField label="Kesabaran (epoch tanpa perbaikan)" value={config.n_iter_no_change} min={1} max={1000} step={1} onChange={(value) => update("n_iter_no_change", value)} />
+            </div>}
+            {config.solver !== "gd" && <label className="toggle-setting"><input type="checkbox" checked={config.shuffle} onChange={(event) => update("shuffle", event.target.checked)} /><span><b>Acak urutan batch setiap epoch</b><small>Disarankan agar mini-batch tidak bias terhadap urutan baris di file.</small></span></label>}
+            <label className="toggle-setting"><input type="checkbox" checked={config.cross_validation} onChange={(event) => update("cross_validation", event.target.checked)} /><span><b>Validasi silang 5-fold</b><small>Ukur kestabilan model dengan melatih 5 kali pada potongan data latih yang berbeda. Butuh minimal 10 baris data latih.</small></span></label>
+            {crossValidationTooSmall && <Notice tone="error">Validasi silang butuh minimal 10 baris data latih; saat ini {trainingRows}. Matikan opsi ini atau tambah data.</Notice>}
+            <Button className="wide-button" onClick={train} disabled={busy || !file || !features.length || features.length > 20 || !target || tooFewRows || crossValidationTooSmall || selectedMissing.length > 0}>{busy ? <><LoaderCircle className="spin" size={16} /> Melatih MELBA…</> : <><Play size={15} /> Latih model dan uji pada data terpisah</>}</Button>
           </Card>}
-          {!preview && <Card className="empty-state"><span><Database size={22} /></span><h3>Mulai dari dataset</h3><p>Unggah CSV data usaha Anda, unduh template di panel panduan, atau buka dataset simulasi di atas.</p><small>Demo CSV berisi data sintetis, bukan observasi bisnis nyata.</small></Card>}
+          {!preview && <Card className="empty-state"><span><Database size={22} /></span><h3>Mulai dari dataset</h3><p>Unggah CSV data usaha Anda, unduh template di panel panduan, atau pakai data contoh bawaan MELBA.</p><small>Data contoh bersifat sintetis, bukan observasi bisnis nyata.</small></Card>}
         </div>
         <div className="studio-right">
           <CsvGuide />
-          <Card className="engine-info-card"><span className="engine-info-icon"><BrainCircuit size={20} /></span><h3>MELBA Mesin Regresi</h3><p>Fitur yang ditawarkan mengikuti kode sumber model MELBA v0.2.0.</p><div className="engine-config-list"><span><Check size={14} /> Huber Regression</span><span><Check size={14} /> Regularisasi L2</span><span><Check size={14} /> Fitur terstandarisasi</span><span><Check size={14} /> Gradient Descent</span><span><Check size={14} /> Suku kuadrat opsional</span><span><Check size={14} /> MAE · MSE · RMSE · R²</span></div><a href="https://github.com/NezzyGremory/MELBA/blob/main/melba/model.py" target="_blank" rel="noreferrer">Lihat kode sumber model <ArrowUpRight size={14} /></a></Card>
-          <Card className="split-card"><div><span className="split-icon"><ShieldCheck size={16} /></span><b>Evaluasi data uji terpisah</b></div><p>Data diacak secara konsisten agar hasilnya dapat diulang. Model hanya dilatih pada baris data latih; semua metrik diukur terpisah di baris data uji.</p><small>Minimal 2 baris pada setiap pembagian data ({minimumRows} baris untuk proporsi saat ini).</small></Card>
+          <Card className="engine-info-card"><span className="engine-info-icon"><BrainCircuit size={20} /></span><h3>MELBA Mesin Regresi</h3><p>Fitur yang ditawarkan mengikuti kode sumber model MELBA v{MELBA_VERSION}.</p><div className="engine-config-list"><span><Check size={14} /> Huber Regression + L2</span><span><Check size={14} /> Solver GD · SGD · Adam</span><span><Check size={14} /> Early stopping</span><span><Check size={14} /> Validasi silang k-fold</span><span><Check size={14} /> Bobot pentingnya fitur</span><span><Check size={14} /> Model tersimpan sebagai JSON</span></div><a href="https://github.com/NezzyGremory/MELBA/blob/main/docs/training.md" target="_blank" rel="noreferrer">Panduan pelatihan MELBA <ArrowUpRight size={14} /></a></Card>
+          <Card className="split-card"><div><span className="split-icon"><ShieldCheck size={16} /></span><b>Evaluasi data uji terpisah</b></div><p>Data dibagi dengan <code>train_test_split</code> MELBA secara konsisten agar hasilnya dapat diulang. Model hanya dilatih pada data latih; semua metrik diukur di data uji.</p><small>Minimal 2 baris pada setiap pembagian data ({minimumRows} baris untuk proporsi saat ini).</small></Card>
         </div>
       </div>
       {error && <Notice tone="error">{error}</Notice>}
@@ -558,14 +585,51 @@ function NumberField({ label, value, min, max, step = 1, clearZeroOnFocus = fals
   return <label className="field-label">{label}<input className="field-control" type="number" value={clearZeroOnFocus && focused && value === 0 ? "" : value} min={min} max={max} step={step} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onKeyDown={(event) => { if (clearZeroOnFocus && event.currentTarget.value === "0" && /^[1-9]$/.test(event.key)) { event.preventDefault(); setFocused(false); onChange(Number(event.key)); } }} onChange={(event) => { setFocused(false); onChange(Number(event.target.value)); }} /></label>;
 }
 
+function downloadModel(result: RegressionResult) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(result.model, null, 2)], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `melba-model-${result.dataset.target_column}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+const formatNumber = (value: number, digits = 4) => value.toLocaleString("id-ID", { maximumFractionDigits: digits });
+
 function RegressionOutput({ result, predictionValues, setPredictionValues, newPrediction, predictBusy, runPrediction }: { result: RegressionResult; predictionValues: number[]; setPredictionValues: (values: number[]) => void; newPrediction: number[] | null; predictBusy: boolean; runPrediction: () => void }) {
-  const lossData = result.training_progress.loss.map((loss, index) => ({ epoch: index, loss }));
+  const progress = result.training_progress;
+  const step = Math.max(1, Math.floor(progress.epochs_recorded / 100));
+  const lossData = progress.loss.map((loss, index) => ({ epoch: Math.min(index * step, progress.epochs_recorded - 1), loss, validation: progress.validation_loss[index] }));
+  const solverLabel = solverOptions.find((option) => option.value === result.parameters.solver)?.short ?? String(result.parameters.solver);
+  const cv = result.cross_validation;
+  // Sorted by actual value so the fit reads as a rising line with predictions around it.
+  const fitData = [...result.predictions].sort((a, b) => a.actual - b.actual).map((row, rank) => ({ ...row, rank: rank + 1 }));
+  const maxImportance = Math.max(...result.interpretation.feature_importances.map((item) => item.importance), 0.0001);
+  const trainingCaption = progress.stopped_early
+    ? `Early stopping berhenti di epoch ${progress.iterations}; bobot terbaik dari epoch ${progress.best_iteration} dipakai.`
+    : progress.best_iteration !== null
+      ? `Batas epoch tercapai; bobot terbaik dari epoch ${progress.best_iteration} (berdasarkan data validasi) dipakai.`
+      : progress.converged ? "Model memenuhi kondisi konvergensi." : "Batas jumlah epoch tercapai sebelum toleransi terpenuhi.";
   return (
     <div className="results-stack">
-      <div className="section-title-row"><div><h2>Hasil model</h2><p>ID model <code>{result.model_id.slice(0, 8)}</code> · {result.dataset.training_rows} baris data latih · {result.dataset.testing_rows} baris data uji</p></div><span className="result-split"><ShieldCheck size={14} /> DATA UJI TERVERIFIKASI</span></div>
-      <div className="metric-grid four">{[["MAE", result.metrics.mae], ["MSE", result.metrics.mse], ["RMSE", result.metrics.rmse], ["R²", result.metrics.r2]].map(([label, value]) => <Metric key={String(label)} label={String(label)} value={Number(value).toLocaleString("id-ID", { maximumFractionDigits: 4 })} note={label === "R²" ? "Koefisien determinasi" : "Semakin kecil semakin baik"} icon={<Activity size={15} />} />)}</div>
-      <div className="result-chart-grid"><Card><div className="card-heading"><div><span className="card-step">HANYA DATA PENGUJIAN</span><h2>Aktual vs prediksi</h2></div></div><div className="chart-container"><ResponsiveContainer width="100%" height="100%"><LineChart data={result.predictions}><CartesianGrid strokeDasharray="3 3" stroke="#e8edf5" /><XAxis dataKey="row" tick={{ fontSize: 10 }} label={{ value: "Baris dataset", position: "insideBottom", offset: -3, fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} /><Tooltip /><Legend /><Line type="monotone" dataKey="actual" stroke="#172033" strokeWidth={2} dot={{ r: 3 }} name="Aktual" /><Line type="monotone" dataKey="predicted" stroke="#2563eb" strokeWidth={2} dot={{ r: 3 }} name="Prediksi" /></LineChart></ResponsiveContainer></div></Card><Card><div className="card-heading"><div><span className="card-step">JEJAK PELATIHAN</span><h2>Nilai loss saat optimasi</h2></div><span className="subtle-label">{result.training_progress.iterations} iterasi</span></div><div className="chart-container"><ResponsiveContainer width="100%" height="100%"><LineChart data={lossData}><CartesianGrid strokeDasharray="3 3" stroke="#e8edf5" /><XAxis dataKey="epoch" tick={{ fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} /><Tooltip /><Line type="monotone" dataKey="loss" stroke="#6366f1" dot={false} strokeWidth={2} name="Huber loss" /></LineChart></ResponsiveContainer></div><p className="chart-caption">{result.training_progress.converged ? "Model memenuhi kondisi konvergensi." : "Batas jumlah epoch tercapai sebelum toleransi terpenuhi."}</p></Card></div>
-      <div className="result-chart-grid"><Card><div className="card-heading"><div><span className="card-step">ANALISIS GALAT</span><h2>Plot residu</h2></div></div><div className="chart-container"><ResponsiveContainer width="100%" height="100%"><ScatterChart><CartesianGrid strokeDasharray="3 3" stroke="#e8edf5" /><XAxis type="number" dataKey="predicted" name="Prediksi" tick={{ fontSize: 10 }} label={{ value: "Prediksi", position: "insideBottom", offset: -3, fontSize: 10 }} /><YAxis type="number" dataKey="residual" name="Residu" tick={{ fontSize: 10 }} /><Tooltip cursor={{ strokeDasharray: "3 3" }} /><ReferenceLine y={0} stroke="#8da0bc" strokeDasharray="4 4" /><Scatter data={result.predictions} fill="#3b82f6" name="Residu" /></ScatterChart></ResponsiveContainer></div></Card><Card className="prediction-card"><div className="card-heading"><div><span className="card-step">INFERENSI MODEL</span><h2>Coba prediksi</h2></div></div><p>Masukkan nilai fitur dalam urutan yang ditampilkan. Model terlatih ini tersimpan sementara di backend.</p>{result.dataset.feature_columns.map((feature, index) => <label className="field-label" key={feature}>{feature}<input className="field-control" type="number" value={predictionValues[index] ?? 0} onChange={(event) => { const next = [...predictionValues]; next[index] = Number(event.target.value); setPredictionValues(next); }} /></label>)}<Button onClick={runPrediction} disabled={predictBusy}>{predictBusy ? <LoaderCircle className="spin" size={15} /> : <Play size={14} />} Prediksi dengan MELBA</Button>{newPrediction && <div className="prediction-value"><small>ESTIMASI MODEL</small><b>{newPrediction[0].toLocaleString("id-ID", { maximumFractionDigits: 3 })}</b></div>}</Card></div>
+      <div className="section-title-row"><div><h2>Hasil model</h2><p>MELBA {result.melba_version} · solver {solverLabel} · {result.dataset.training_rows} baris data latih · {result.dataset.testing_rows} baris data uji</p></div><div className="result-actions"><span className="result-split"><ShieldCheck size={14} /> DATA UJI TERPISAH</span><Button variant="outline" onClick={() => downloadModel(result)}><Download size={14} /> Unduh model (.json)</Button></div></div>
+      <div className="metric-grid four">{[["MAE", result.metrics.mae], ["MSE", result.metrics.mse], ["RMSE", result.metrics.rmse], ["R²", result.metrics.r2]].map(([label, value]) => <Metric key={String(label)} label={String(label)} value={formatNumber(Number(value))} note={label === "R²" ? "Koefisien determinasi" : "Semakin kecil semakin baik"} icon={<Activity size={15} />} />)}</div>
+      {cv && <Card className="cv-card"><div className="card-heading"><div><span className="card-step">VALIDASI SILANG · {cv.folds}-FOLD PADA DATA LATIH</span><h2>Kestabilan model</h2></div></div>
+        <div className="econ-number-grid"><ResultStat label="R² rata-rata" value={`${formatNumber(cv.mean.r2, 3)} ± ${formatNumber(cv.std.r2, 3)}`} /><ResultStat label="RMSE rata-rata" value={`${formatNumber(cv.mean.rmse, 3)} ± ${formatNumber(cv.std.rmse, 3)}`} /><ResultStat label="R² data latih (rata-rata)" value={formatNumber(cv.train_r2_mean, 3)} /></div>
+        <div className="fold-row">{cv.fold_r2.map((value, index) => <span key={index}><small>Fold {index + 1}</small><b>{formatNumber(value, 3)}</b></span>)}</div>
+        <p className="chart-caption">{cv.train_r2_mean - cv.mean.r2 > 0.1 ? "R² data latih jauh lebih tinggi daripada R² validasi: model cenderung overfitting. Coba naikkan penalti L2 atau aktifkan early stopping." : "Selisih R² data latih dan validasi kecil: performa model relatif stabil di potongan data yang berbeda."}</p>
+      </Card>}
+      <div className="result-chart-grid"><Card><div className="card-heading"><div><span className="card-step">HANYA DATA PENGUJIAN</span><h2>Aktual vs prediksi</h2></div></div><div className="chart-container"><ResponsiveContainer width="100%" height="100%"><LineChart data={fitData}><CartesianGrid strokeDasharray="3 3" stroke="#e8edf5" /><XAxis dataKey="rank" type="number" domain={[1, "dataMax"]} tick={{ fontSize: 11 }} label={{ value: "Data uji, diurutkan menurut nilai aktual", position: "insideBottom", offset: -3, fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip labelFormatter={(_, payload) => payload?.[0] ? `Baris dataset ${payload[0].payload.row}` : ""} /><Legend /><Line type="monotone" dataKey="actual" stroke="#172033" strokeWidth={2} dot={false} name="Aktual" /><Line type="linear" dataKey="predicted" stroke="#2563eb" strokeWidth={0} dot={{ r: 2.5, fill: "#2563eb" }} activeDot={{ r: 4 }} name="Prediksi" /></LineChart></ResponsiveContainer></div></Card>
+        <Card><div className="card-heading"><div><span className="card-step">JEJAK PELATIHAN</span><h2>Nilai loss per epoch</h2></div><span className="subtle-label">{progress.iterations} epoch</span></div><div className="chart-container"><ResponsiveContainer width="100%" height="100%"><LineChart data={lossData}><CartesianGrid strokeDasharray="3 3" stroke="#e8edf5" /><XAxis dataKey="epoch" type="number" domain={[0, "dataMax"]} tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip /><Legend />{progress.best_iteration !== null && <ReferenceLine x={progress.best_iteration} stroke="#06b6d4" strokeDasharray="4 4" label={{ value: "terbaik", fontSize: 11, fill: "#0891b2" }} />}<Line type="monotone" dataKey="loss" stroke="#6366f1" dot={false} strokeWidth={2} name="Loss latih" />{progress.validation_loss.length > 0 && <Line type="monotone" dataKey="validation" stroke="#f59e0b" dot={false} strokeWidth={2} name="Loss validasi" />}</LineChart></ResponsiveContainer></div><p className="chart-caption">{trainingCaption}</p></Card></div>
+      <Card className="interpretation-card"><div className="card-heading"><div><span className="card-step">INTERPRETASI MODEL</span><h2>Fitur yang paling berpengaruh</h2></div><span className="subtle-label">{result.interpretation.term_count} suku model</span></div>
+        <div className="interpretation-grid">
+          <div className="importance-list">{result.interpretation.feature_importances.map((item) => <div className="importance-row" key={item.feature}><span>{item.feature}</span><div className="importance-track"><i style={{ width: `${(item.importance / maxImportance) * 100}%` }} /></div><b>{formatNumber(item.importance * 100, 1)}%</b></div>)}</div>
+          <div className="table-scroll"><table className="data-table terms-table"><thead><tr><th>Suku model</th><th>Koefisien</th></tr></thead><tbody>{result.interpretation.terms.map((term) => <tr key={term.term}><td><code>{term.term}</code></td><td className={term.coefficient < 0 ? "negative-value" : "positive-value"}>{term.coefficient > 0 ? "+" : ""}{formatNumber(term.coefficient, 4)}</td></tr>)}</tbody></table></div>
+        </div>
+        <p className="chart-caption">Persentase menunjukkan porsi bobot koefisien (terstandarisasi) per fitur; suku kuadrat dihitung penuh, interaksi dibagi dua. Tanda + berarti target cenderung naik saat suku itu naik. Ini menggambarkan model, bukan hubungan sebab-akibat.</p>
+      </Card>
+      <div className="result-chart-grid"><Card><div className="card-heading"><div><span className="card-step">ANALISIS GALAT</span><h2>Plot residu</h2></div></div><div className="chart-container"><ResponsiveContainer width="100%" height="100%"><ScatterChart><CartesianGrid strokeDasharray="3 3" stroke="#e8edf5" /><XAxis type="number" dataKey="predicted" name="Prediksi" tick={{ fontSize: 11 }} label={{ value: "Prediksi", position: "insideBottom", offset: -3, fontSize: 11 }} /><YAxis type="number" dataKey="residual" name="Residu" tick={{ fontSize: 11 }} /><Tooltip cursor={{ strokeDasharray: "3 3" }} /><ReferenceLine y={0} stroke="#8da0bc" strokeDasharray="4 4" /><Scatter data={result.predictions} fill="#3b82f6" name="Residu" /></ScatterChart></ResponsiveContainer></div></Card>
+        <Card className="prediction-card"><div className="card-heading"><div><span className="card-step">INFERENSI MODEL</span><h2>Coba prediksi</h2></div></div><p>Masukkan nilai fitur dalam urutan yang ditampilkan. Model dikirim dalam format JSON MELBA, jadi prediksi tetap berjalan walau server sempat dimulai ulang.</p>{result.dataset.feature_columns.map((feature, index) => <label className="field-label" key={feature}>{feature}<input className="field-control" type="number" value={predictionValues[index] ?? 0} onChange={(event) => { const next = [...predictionValues]; next[index] = Number(event.target.value); setPredictionValues(next); }} /></label>)}<Button onClick={runPrediction} disabled={predictBusy}>{predictBusy ? <LoaderCircle className="spin" size={15} /> : <Play size={14} />} Prediksi dengan MELBA</Button>{newPrediction && <div className="prediction-value"><small>ESTIMASI {result.dataset.target_column.toUpperCase()}</small><b>{newPrediction[0].toLocaleString("id-ID", { maximumFractionDigits: 3 })}</b></div>}</Card></div>
       <Notice tone="info">{result.note} Prediksi adalah estimasi berdasarkan data, bukan jaminan penjualan atau hubungan sebab-akibat.</Notice>
     </div>
   );
@@ -797,6 +861,7 @@ function TestingLab() {
       { name: "Optimasi profit berbatas", input: "π(Q)=−100+40Q−3Q²; Q∈[0,20]", expected: "Q*=6.6667; π*=33.3333", run: async () => { const actual = await postEconomics<{ optimal_quantities: number[]; maximum_profit: number }>("optimization", { coefficients: [-100, 40, -3], minimum_quantity: 0, maximum_quantity: 20 }); const pass = Math.abs(actual.optimal_quantities[0] - 40 / 6) < 1e-5 && Math.abs(actual.maximum_profit - 100 / 3) < 1e-5; return { name: "Optimasi profit berbatas", input: "π(Q)=−100+40Q−3Q²; Q∈[0,20]", expected: "Q*=6.6667; π*=33.3333", actual: `Q*=${actual.optimal_quantities[0].toFixed(4)}; π*=${actual.maximum_profit.toFixed(4)}`, pass }; } },
       { name: "Domain elastisitas tidak valid", input: "Qd=100−5P; P=20 → Q=0", expected: "HTTP 422; ditolak", run: async () => { try { await postEconomics("elasticity", { a: 100, b: 5, price: 20 }); return { name: "Domain elastisitas tidak valid", input: "Qd=100−5P; P=20 → Q=0", expected: "HTTP 422; ditolak", actual: "Permintaan seharusnya ditolak, tetapi berhasil", pass: false }; } catch (caught) { const status = caught instanceof ApiError ? caught.status : 0; return { name: "Domain elastisitas tidak valid", input: "Qd=100−5P; P=20 → Q=0", expected: "HTTP 422; ditolak", actual: caught instanceof Error ? `HTTP ${status}; ${caught.message}` : "Permintaan gagal", pass: status === 422 }; } } },
       { name: "Demo regresi dengan hold-out", input: "10 observasi sintetis; satu fitur; pembagian 80/20", expected: "2 baris pengujian; MAE/MSE/RMSE/R² tersedia", run: async () => { const csv = "budget,sales\n0,10\n10,20\n20,30\n30,40\n40,50\n50,60\n60,70\n70,80\n80,90\n90,100\n"; const file = new File([csv], "testing-demo-synthetic.csv", { type: "text/csv" }); const actual = await analyzeCsv(file, { x_columns: '["budget"]', y_column: "sales", train_ratio: "0.8", epochs: "300", quadratic_terms: "false" }); const pass = actual.dataset.testing_rows === 2 && ["mae", "mse", "rmse", "r2"].every((key) => Number.isFinite(actual.metrics[key as keyof typeof actual.metrics])); return { name: "Demo regresi dengan hold-out", input: "10 observasi sintetis; satu fitur; pembagian 80/20", expected: "2 baris pengujian; MAE/MSE/RMSE/R² tersedia", actual: `${actual.dataset.training_rows} data latih / ${actual.dataset.testing_rows} data uji; MAE=${actual.metrics.mae.toFixed(4)}; R²=${actual.metrics.r2.toFixed(4)}`, pass }; } },
+      { name: "Model JSON MELBA dapat dimuat ulang", input: "Latih model, simpan sebagai JSON, lalu prediksi ulang baris data uji", expected: "Prediksi identik (selisih < 1e-9)", run: async () => { const csv = "budget,sales\n0,10\n10,20\n20,30\n30,40\n40,50\n50,60\n60,70\n70,80\n80,90\n90,100\n"; const trained = await analyzeCsv(new File([csv], "testing-model-json.csv", { type: "text/csv" }), { x_columns: '["budget"]', y_column: "sales", epochs: "300", solver: "adam" }); const reloaded = await predict(trained.model, trained.predictions.map((row) => [row.row * 10])); const gap = Math.max(...reloaded.predictions.map((value, index) => Math.abs(value - trained.predictions[index].predicted))); const pass = trained.model.format === "melba-model" && gap < 1e-9; return { name: "Model JSON MELBA dapat dimuat ulang", input: "Latih model, simpan sebagai JSON, lalu prediksi ulang baris data uji", expected: "Prediksi identik (selisih < 1e-9)", actual: `MELBA ${trained.model.melba_version}; selisih maksimum ${gap.toExponential(2)}`, pass }; } },
     ];
     const run = async (testCase: (typeof cases)[number]) => {
       try { return await testCase.run(); }
@@ -814,7 +879,7 @@ function TestingLab() {
   }
   const passed = tests.filter((test) => test.pass).length;
   const failed = tests.length - passed;
-  return <div className="page-stack"><PageTitle eyebrow="PENGUJIAN INTERAKTIF" title="Lab Pengujian" description="Jalankan kasus uji melalui FastAPI dan bandingkan respons API dengan nilai harapan yang dihitung terpisah." action={<span className="version-chip"><FlaskConical size={14} /> Verifikasi backend</span>} /><div className="testing-layout"><Card className="testing-controls"><div className="card-heading"><div><span className="card-step">KONFIGURASI PENGUJIAN</span><h2>Pilih mode pengujian</h2></div></div><div className="mode-toggle"><button className={mode === "demo" ? "mode-active" : ""} onClick={() => setMode("demo")}>Mode demo</button><button className={mode === "custom" ? "mode-active" : ""} onClick={() => setMode("custom")}>Mode khusus</button></div><div className="demo-description"><FlaskConical size={15} /><p>{mode === "demo" ? "Contoh deterministik dan dataset regresi sintetis. Tidak merepresentasikan data perusahaan." : "Sesuaikan asumsi skenario biaya, pendapatan, dan profit. Kasus lainnya tetap menggunakan acuan matematika yang tertera."}</p></div>{mode === "custom" && <div className="form-grid custom-test-fields"><NumberField label="Biaya tetap · FC (Rp)" value={fixedCost} min={0} step={100000} onChange={setFixedCost} /><NumberField label="Biaya variabel · v (Rp)" value={variableCost} min={0} step={1000} onChange={setVariableCost} /><NumberField label="Harga jual · P (Rp)" value={price} min={0} step={1000} onChange={setPrice} /><NumberField label="Kuantitas · Q" value={quantity} min={0} onChange={setQuantity} /></div>}<div className="test-list">{["Biaya · Pendapatan · Profit", "Keseimbangan pasar", "Elastisitas harga", "Biaya marginal", "Optimasi profit berbatas", "Domain elastisitas tidak valid", "Demo regresi dengan hold-out"].map((item) => <div key={item}><span><Check size={13} /></span>{item}</div>)}</div><Button className="wide-button" onClick={runTests} disabled={busy}>{busy ? <><LoaderCircle className="spin" size={15} /> Menjalankan rangkaian pengujian…</> : <><Play size={15} /> Jalankan {mode === "demo" ? "demo" : "khusus"} pengujian</>}</Button>{error && <Notice tone="error">{error}</Notice>}</Card><Card className="test-results-card"><div className="card-heading"><div><span className="card-step">HASIL API LANGSUNG</span><h2>Hasil pengujian</h2></div>{completed && <span className={`test-summary ${failed ? "has-failures" : ""}`}>{passed}/{tests.length} lulus</span>}</div>{!completed && <div className="empty-state"><span><FlaskConical size={22} /></span><h3>Belum ada pengujian</h3><p>Kasus uji memanggil backend aktif, bukan menggunakan angka hasil tetap.</p></div>}{completed && <><div className="test-summary-strip"><span><i className="pass-dot" /> {passed} lulus</span><span><i className="fail-dot" /> {failed} gagal</span></div><div className="test-case-list">{tests.map((test) => <div className="test-case" key={test.name}><span className={`test-status ${test.pass ? "pass" : "fail"}`}>{test.pass ? <Check size={12} /> : <X size={12} />}</span><div className="test-case-body"><b>{test.name}</b><small>INPUT · {test.input}</small><small>NILAI HARAPAN · {test.expected}</small><small>HASIL AKTUAL · {test.actual}</small>{test.error && <small className="test-error">{test.error}</small>}</div><span className={`test-word ${test.pass ? "pass" : "fail"}`}>{test.pass ? "LULUS" : "GAGAL"}</span></div>)}</div><p className="test-footnote">Nilai harapan matematika dihitung secara independen dari endpoint API. Pemeriksaan regresi memastikan pemisahan data uji dan respons metrik; skor bukan ambang akurasi.</p></>}</Card></div></div>;
+  return <div className="page-stack"><PageTitle eyebrow="PENGUJIAN INTERAKTIF" title="Lab Pengujian" description="Jalankan kasus uji melalui FastAPI dan bandingkan respons API dengan nilai harapan yang dihitung terpisah." action={<span className="version-chip"><FlaskConical size={14} /> Verifikasi backend</span>} /><div className="testing-layout"><Card className="testing-controls"><div className="card-heading"><div><span className="card-step">KONFIGURASI PENGUJIAN</span><h2>Pilih mode pengujian</h2></div></div><div className="mode-toggle"><button className={mode === "demo" ? "mode-active" : ""} onClick={() => setMode("demo")}>Mode demo</button><button className={mode === "custom" ? "mode-active" : ""} onClick={() => setMode("custom")}>Mode khusus</button></div><div className="demo-description"><FlaskConical size={15} /><p>{mode === "demo" ? "Contoh deterministik dan dataset regresi sintetis. Tidak merepresentasikan data perusahaan." : "Sesuaikan asumsi skenario biaya, pendapatan, dan profit. Kasus lainnya tetap menggunakan acuan matematika yang tertera."}</p></div>{mode === "custom" && <div className="form-grid custom-test-fields"><NumberField label="Biaya tetap · FC (Rp)" value={fixedCost} min={0} step={100000} onChange={setFixedCost} /><NumberField label="Biaya variabel · v (Rp)" value={variableCost} min={0} step={1000} onChange={setVariableCost} /><NumberField label="Harga jual · P (Rp)" value={price} min={0} step={1000} onChange={setPrice} /><NumberField label="Kuantitas · Q" value={quantity} min={0} onChange={setQuantity} /></div>}<div className="test-list">{["Biaya · Pendapatan · Profit", "Keseimbangan pasar", "Elastisitas harga", "Biaya marginal", "Optimasi profit berbatas", "Domain elastisitas tidak valid", "Demo regresi dengan hold-out", "Model JSON MELBA dapat dimuat ulang"].map((item) => <div key={item}><span><Check size={13} /></span>{item}</div>)}</div><Button className="wide-button" onClick={runTests} disabled={busy}>{busy ? <><LoaderCircle className="spin" size={15} /> Menjalankan rangkaian pengujian…</> : <><Play size={15} /> Jalankan {mode === "demo" ? "demo" : "khusus"} pengujian</>}</Button>{error && <Notice tone="error">{error}</Notice>}</Card><Card className="test-results-card"><div className="card-heading"><div><span className="card-step">HASIL API LANGSUNG</span><h2>Hasil pengujian</h2></div>{completed && <span className={`test-summary ${failed ? "has-failures" : ""}`}>{passed}/{tests.length} lulus</span>}</div>{!completed && <div className="empty-state"><span><FlaskConical size={22} /></span><h3>Belum ada pengujian</h3><p>Kasus uji memanggil backend aktif, bukan menggunakan angka hasil tetap.</p></div>}{completed && <><div className="test-summary-strip"><span><i className="pass-dot" /> {passed} lulus</span><span><i className="fail-dot" /> {failed} gagal</span></div><div className="test-case-list">{tests.map((test) => <div className="test-case" key={test.name}><span className={`test-status ${test.pass ? "pass" : "fail"}`}>{test.pass ? <Check size={12} /> : <X size={12} />}</span><div className="test-case-body"><b>{test.name}</b><small>INPUT · {test.input}</small><small>NILAI HARAPAN · {test.expected}</small><small>HASIL AKTUAL · {test.actual}</small>{test.error && <small className="test-error">{test.error}</small>}</div><span className={`test-word ${test.pass ? "pass" : "fail"}`}>{test.pass ? "LULUS" : "GAGAL"}</span></div>)}</div><p className="test-footnote">Nilai harapan matematika dihitung secara independen dari endpoint API. Pemeriksaan regresi memastikan pemisahan data uji dan respons metrik; skor bukan ambang akurasi.</p></>}</Card></div></div>;
 }
 
 type PricingMethod = BusinessPricingResult["pricing_goal"]["method"];

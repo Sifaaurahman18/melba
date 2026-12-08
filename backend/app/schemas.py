@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -10,7 +10,9 @@ class StrictModel(BaseModel):
 
 
 class PredictionRequest(StrictModel):
-    model_id: str = Field(min_length=1, max_length=80)
+    """Rows to predict with a model in MELBA's JSON save format (from /analyze)."""
+
+    model: dict[str, Any]
     rows: list[list[float]] = Field(min_length=1, max_length=500)
 
 

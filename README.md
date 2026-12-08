@@ -6,9 +6,18 @@ Platform pembelajaran berbasis web untuk mencoba MELBA (Mathematical Economics L
 
 - `frontend/`: React, TypeScript, Vite, Tailwind CSS, React Router, Recharts, Lucide React, Papa Parse, serta komponen UI lokal bergaya shadcn/ui.
 - `backend/`: FastAPI, Pydantic, Pandas, dan NumPy.
-- `vendor/MELBA/`: source repository MELBA v0.2.0 yang dipanggil langsung oleh backend; implementasi upstream tidak dimodifikasi.
+- `vendor/MELBA/`: source repository MELBA v0.3.0 ([NezzyGremory/MELBA](https://github.com/NezzyGremory/MELBA) commit `6e20cf2`, sama dengan rilis PyPI `melba==0.3.0`) yang dipanggil langsung oleh backend; implementasi upstream tidak dimodifikasi.
 
-Regression Studio melatih dan mengevaluasi `MELBA` pada training/testing split yang reproducible. Fungsi demand, supply, cost, revenue, profit, turunan polinomial, optimasi bounded, dan elastisitas menggunakan public API `melba.economics`. Endpoint equilibrium serta kurva visual adalah adapter aplikasi yang menyajikan kalkulasi fungsi MELBA.
+Regression Studio melatih dan mengevaluasi `MELBA` pada pembagian `melba.model_selection.train_test_split` yang reproducible. Fitur MELBA 0.3.0 yang dipakai:
+
+- Solver `gd` (bawaan, hasil sama dengan 0.2.0), `sgd` (mini-batch + momentum), dan `adam`.
+- Early stopping dengan data validasi, kurva loss validasi, dan epoch terbaik.
+- Validasi silang 5-fold (`cross_validate`) pada data latih.
+- Interpretasi: `feature_importances_` dan `summary()` koefisien suku model.
+- Model disimpan dalam format JSON `MELBA.save`/`MELBA.load`, dikirim ke browser, dan dapat diunduh. Endpoint prediksi memuat model dari JSON tersebut, sehingga tidak bergantung pada memori server.
+- Data contoh `melba.datasets.load_business_sales()` (1.000 baris sintetis).
+
+ Fungsi demand, supply, cost, revenue, profit, turunan polinomial, optimasi bounded, dan elastisitas menggunakan public API `melba.economics`. Endpoint equilibrium serta kurva visual adalah adapter aplikasi yang menyajikan kalkulasi fungsi MELBA.
 
 Hasil prediksi merupakan estimasi, bukan jaminan bisnis atau klaim hubungan sebab-akibat. Input kalkulator merupakan asumsi pengguna. Contoh dataset ditandai sebagai data sintetis.
 
@@ -61,7 +70,7 @@ Frontend dan backend harus di-deploy sebagai dua layanan terpisah. Setelah kedua
 
 Blueprint menjalankan API pada port yang disediakan Render dan memasang library MELBA dari folder `vendor/MELBA`. Layanan backend perlu tetap aktif agar fitur kalkulasi dan analisis dapat dipakai; paket hosting tertentu dapat membuat layanan tidak aktif sementara saat sepi, sehingga permintaan pertama setelah jeda mungkin lebih lambat.
 
-Alternatif: backend juga dapat di-deploy ke Vercel sebagai proyek terpisah dengan **Root Directory** di root repository. Vercel memakai `main.py` dan `requirements.txt` di root, yang memasang MELBA dari `vendor/MELBA`. Model regresi tidak bertahan antar-instance serverless, tetapi prediksi tetap berjalan karena frontend otomatis melatih ulang model bila diperlukan.
+Alternatif: backend juga dapat di-deploy ke Vercel sebagai proyek terpisah dengan **Root Directory** di root repository. Vercel memakai `main.py` dan `requirements.txt` di root, yang memasang MELBA dari `vendor/MELBA`. Endpoint regresi tidak menyimpan state, jadi cocok untuk serverless.
 
 ### Frontend React di Vercel
 
@@ -89,8 +98,9 @@ Alternatif: backend juga dapat di-deploy ke Vercel sebagai proyek terpisah denga
 - `GET /api/health`
 - `GET /api/info`
 - `GET /api/formulas`
-- `POST /api/regression/analyze` (CSV multipart; konfigurasi dan nama kolom sebagai form fields; `prediction_rows` opsional untuk prediksi langsung tanpa state server)
-- `POST /api/regression/predict`
+- `GET /api/regression/sample-dataset` (CSV data contoh MELBA)
+- `POST /api/regression/analyze` (CSV multipart; konfigurasi dan nama kolom sebagai form fields, termasuk `solver`, `batch_size`, `momentum`, `early_stopping`, `validation_fraction`, `n_iter_no_change`, `shuffle`, dan `cross_validation`; respons memuat `model` dalam format JSON MELBA)
+- `POST /api/regression/predict` (`{"model": <JSON model dari analyze>, "rows": [[...]]}`)
 - `POST /api/economics/business-pricing`
 - `POST /api/economics/demand-supply`
 - `POST /api/economics/cost-revenue-profit`
@@ -126,7 +136,7 @@ Halaman Regression Studio menampilkan panduan dan tombol **Unduh template CSV**.
 - Jangan unggah data pribadi (nama pelanggan, NIK, nomor HP, alamat, email).
 - Maksimal 5 MB, 10.000 baris, dan 30 kolom.
 
-Model terlatih disimpan di memori backend (100 model terakhir). Jika backend restart atau permintaan dilayani instance lain, frontend otomatis melatih ulang model secara deterministik dengan data dan pengaturan yang sama, lalu langsung mengembalikan prediksi.
+Backend tidak menyimpan model. Model terlatih dikembalikan dalam format JSON MELBA dan dikirim ulang saat prediksi, sehingga prediksi tetap berjalan walau backend restart atau dilayani instance lain. Validasi silang membutuhkan minimal 10 baris data latih.
 
 ## Pengembangan kelompok
 
