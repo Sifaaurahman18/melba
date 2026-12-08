@@ -264,3 +264,89 @@ def test_invalid_csv_missing_feature_is_rejected():
     )
     assert response.status_code == 422
     assert "nilai kosong" in response.json()["detail"]
+
+
+def _analyze(csv_text: str, **fields):
+    data = {"x_columns": '["x"]', "y_column": "y", **fields}
+    return client.post(
+        "/api/regression/analyze",
+        files={"file": ("data.csv", csv_text, "text/csv")},
+        data=data,
+    )
+
+
+def _rows(count: int, separator: str = ",") -> str:
+    lines = [f"x{separator}y"] + [f"{i}{separator}{i * 2}" for i in range(1, count + 1)]
+    return "\n".join(lines) + "\n"
+
+
+def test_minimum_rows_message_matches_actual_split():
+    from app.routers.regression import minimum_rows_for_split
+
+    assert minimum_rows_for_split(0.8) == 6
+    assert minimum_rows_for_split(0.75) == 5
+    assert minimum_rows_for_split(0.7) == 4
+    response = _analyze(_rows(5))
+    assert response.status_code == 422
+    assert "minimal 6 baris" in response.json()["detail"]
+    assert _analyze(_rows(6)).status_code == 200
+
+
+def test_semicolon_csv_with_decimal_comma_is_accepted():
+    csv_text = "x;y\n" + "".join(f"{i},5;{i * 2},0\n" for i in range(1, 13))
+    response = _analyze(csv_text)
+    assert response.status_code == 200, response.text
+    assert response.json()["dataset"]["columns"] == ["x", "y"]
+
+
+def test_duplicate_header_names_are_rejected():
+    csv_text = "x,x,y\n" + "".join(f"{i},{i},{i}\n" for i in range(1, 13))
+    response = _analyze(csv_text)
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Nama kolom CSV harus unik."
+
+
+def test_blank_cells_in_unselected_text_column_are_allowed():
+    csv_text = "produk,x,y\n" + "".join(
+        f"{'' if i % 3 else 'Kopi'},{i},{i * 2}\n" for i in range(1, 13)
+    )
+    assert _analyze(csv_text).status_code == 200
+
+
+def test_analyze_can_return_predictions_without_server_state():
+    first = _analyze(_rows(12), prediction_rows="[[20]]").json()
+    second = _analyze(_rows(12), prediction_rows="[[20]]").json()
+    assert first["custom_predictions"] == second["custom_predictions"]
+    assert len(first["custom_predictions"]) == 1
+    assert _analyze(_rows(12), prediction_rows="[[1, 2]]").status_code == 422
+
+
+def test_stored_models_are_capped():
+    from app.routers import regression
+
+    for _ in range(regression.MAX_STORED_MODELS + 5):
+        assert _analyze(_rows(8), epochs="5").status_code == 200
+    assert len(regression._models) == regression.MAX_STORED_MODELS
+
+
+def test_optimization_with_equal_bounds_has_single_candidate():
+    response = client.post(
+        "/api/economics/optimization",
+        json={"coefficients": [0, 1], "minimum_quantity": 10, "maximum_quantity": 10},
+    )
+    result = response.json()
+    assert len(result["candidates"]) == 1
+    assert result["curve"]["quantities"] == [10.0]
+
+
+def test_cors_allows_private_network_dev_origin(monkeypatch):
+    for origin, allowed in [
+        ("http://192.168.1.20:5173", True),
+        ("http://localhost:3000", True),
+        ("https://evil.example", False),
+    ]:
+        response = client.options(
+            "/api/health",
+            headers={"Origin": origin, "Access-Control-Request-Method": "GET"},
+        )
+        assert (response.headers.get("access-control-allow-origin") == origin) is allowed

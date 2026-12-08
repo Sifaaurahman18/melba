@@ -170,7 +170,9 @@ def optimization(request: OptimizationRequest) -> dict:
             "profit": _float(function.calculate(quantity)),
             "kind": "boundary",
         }
-        for quantity in (request.minimum_quantity, request.maximum_quantity)
+        for quantity in dict.fromkeys(
+            (request.minimum_quantity, request.maximum_quantity)
+        )
     ]
     candidates.extend(
         {
@@ -183,7 +185,7 @@ def optimization(request: OptimizationRequest) -> dict:
     quantities = np.linspace(
         request.minimum_quantity,
         request.maximum_quantity,
-        81,
+        81 if request.maximum_quantity > request.minimum_quantity else 1,
     )
     return {
         "bounds": list(result.bounds),

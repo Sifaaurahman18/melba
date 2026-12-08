@@ -1,4 +1,10 @@
-const API_URL = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000";
+// Without VITE_API_URL, use port 8000 on the same host that served the page, so
+// the app also works when opened from another device on the local network.
+const API_URL =
+  import.meta.env.VITE_API_URL ??
+  (typeof window !== "undefined" && window.location.hostname
+    ? `${window.location.protocol === "https:" ? "https:" : "http:"}//${window.location.hostname}:8000`
+    : "http://127.0.0.1:8000");
 
 export interface Formula {
   id: string;
@@ -27,6 +33,7 @@ export interface RegressionResult {
   metrics: Record<"mae" | "mse" | "rmse" | "r2", number>;
   predictions: { row: number; actual: number; predicted: number; residual: number }[];
   training_progress: { loss: number[]; iterations: number; converged: boolean };
+  custom_predictions?: number[] | null;
   note: string;
 }
 
@@ -187,7 +194,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     response = await fetch(`${API_URL}${path}`, init);
   } catch (error) {
     if (error instanceof Error) {
-      throw new ApiError(`Backend tidak dapat dihubungi. Jalankan API di ${API_URL}.`, 0);
+      throw new ApiError(`Backend tidak dapat dihubungi di ${API_URL}. Pastikan API aktif; server yang baru bangun dari mode tidur bisa butuh sekitar satu menit.`, 0);
     }
     throw new ApiError(`Backend tidak dapat dihubungi di ${API_URL}.`, 0);
   }

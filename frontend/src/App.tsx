@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import type { FormEvent, ReactNode } from "react";
+import { Component, useEffect, useMemo, useRef, useState } from "react";
+import type { ErrorInfo, FormEvent, ReactNode } from "react";
 import {
   Activity,
   ArrowDown,
@@ -61,6 +61,7 @@ import {
   Routes,
   useLocation,
   useNavigate,
+  useOutletContext,
 } from "react-router-dom";
 import { Button, Card, Metric, Notice, PageTitle } from "./components/ui";
 import {
@@ -118,6 +119,27 @@ function useBackendStatus() {
   return { status, version };
 }
 
+type BackendStatus = ReturnType<typeof useBackendStatus>;
+
+class PageErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error("Halaman MELBA gagal ditampilkan", error, info);
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="page-stack">
+        <Notice tone="error">Terjadi kesalahan saat menampilkan halaman ini. Data yang sudah dihitung tidak hilang dari server; muat ulang halaman untuk mencoba lagi.</Notice>
+        <div><Button onClick={() => window.location.reload()}>Muat ulang halaman</Button></div>
+      </div>
+    );
+  }
+}
+
 function BackendPill({ status, version }: { status: "checking" | "online" | "offline"; version?: string }) {
   return (
     <span className={`backend-pill backend-${status}`} title="Status koneksi ke API FastAPI">
@@ -159,7 +181,7 @@ function AppShell() {
           <div className="breadcrumb"><span>Workspace</span><span>/</span><b>{navItems.find((item) => item.to === location.pathname)?.label ?? "Ringkasan"}</b></div>
           <div className="topbar-right"><Link className="topbar-home-link" to="/" aria-label="Kembali ke laman utama"><Home size={15} /><span>Laman utama</span></Link><BackendPill status={status} version={version} /><a className="topbar-docs" href="https://github.com/NezzyGremory/MELBA/tree/main/docs" target="_blank" rel="noreferrer"><BookOpen size={15} /> Dokumentasi</a></div>
         </header>
-        <main className="app-content"><Outlet /></main>
+        <main className="app-content"><PageErrorBoundary key={location.pathname}><Outlet context={{ status, version } satisfies BackendStatus} /></PageErrorBoundary></main>
       </div>
     </div>
   );
@@ -255,7 +277,7 @@ function Feature({ icon, title, text }: { icon: ReactNode; title: string; text: 
 }
 
 function Overview() {
-  const { status, version } = useBackendStatus();
+  const { status, version } = useOutletContext<BackendStatus>();
   const quick = navItems.slice(1);
   return (
     <div className="page-stack">
@@ -270,25 +292,98 @@ function Overview() {
   );
 }
 
-type PreviewDataset = { headers: string[]; rows: string[][]; rowCount: number; hasMissing: boolean };
+type PreviewDataset = {
+  headers: string[];
+  rows: string[][];
+  rowCount: number;
+  delimiter: string;
+  numericColumns: string[];
+  missingColumns: string[];
+};
+
+type TrainingConfig = { learning_rate: number; epochs: number; random_state: number; quadratic_terms: boolean; l2_penalty: number; huber_delta: number; tolerance: number; train_ratio: number };
+type TrainingRequest = { file: File; features: string[]; target: string; config: TrainingConfig };
+
 const demoCsv = "promotion_budget,price,operating_cost,sales\n0,48,700,45\n10,45,710,62\n20,43,680,80\n30,40,720,94\n40,38,690,112\n50,35,730,128\n60,33,710,149\n70,31,750,162\n80,29,730,185\n90,27,780,198\n100,25,760,218\n110,23,800,235";
+
+const csvTemplate = "bulan,biaya_promosi,harga_jual,jumlah_pelanggan,penjualan\n2025-01,500000,25000,120,310\n2025-02,750000,25000,135,352\n2025-03,600000,24000,128,341\n2025-04,900000,24000,150,398\n2025-05,1000000,23500,162,431\n2025-06,850000,23500,149,402\n2025-07,1200000,23000,175,467\n2025-08,1100000,23000,170,455\n2025-09,1300000,22500,188,498\n2025-10,1250000,22500,181,486\n2025-11,1500000,22000,203,541\n2025-12,1700000,22000,221,590\n";
+
+/** Smallest row count giving at least 2 training and 2 testing rows (mirrors the backend). */
+function minimumRowsForSplit(trainRatio: number) {
+  for (let rows = 4; ; rows += 1) {
+    const training = Math.floor(rows * trainRatio);
+    if (training >= 2 && rows - training >= 2) return rows;
+  }
+}
+
+function isNumericCell(raw: string | undefined, delimiter: string) {
+  const value = raw?.trim() ?? "";
+  if (!value) return false;
+  return Number.isFinite(Number(delimiter === ";" ? value.replace(",", ".") : value));
+}
+
+function downloadCsvTemplate() {
+  const url = URL.createObjectURL(new Blob([csvTemplate], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "template-data-melba.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function CsvGuide() {
+  return (
+    <Card className="csv-guide">
+      <div className="card-heading"><div><span className="card-step">PANDUAN DATA</span><h2>Data apa yang bisa diunggah?</h2></div></div>
+      <p className="csv-guide-intro">Regression Studio mempelajari hubungan angka-angka dalam <b>data historis usaha</b>, lalu memperkirakan satu nilai target. Pastikan data selaras dengan tujuan tersebut.</p>
+      <div className="csv-guide-block csv-guide-ok">
+        <b><Check size={14} /> Yang cocok</b>
+        <ul>
+          <li>Data usaha per periode atau transaksi: penjualan, harga jual, biaya promosi, biaya operasional, jumlah pelanggan, stok.</li>
+          <li>Satu kolom <b>target</b> (angka yang ingin diprediksi, mis. penjualan) dan 1–20 kolom <b>fitur</b> numerik.</li>
+          <li>Baris pertama berisi nama kolom; tiap baris berikutnya satu observasi.</li>
+          <li>Disarankan 10 baris atau lebih agar hasil evaluasi lebih bermakna.</li>
+        </ul>
+      </div>
+      <div className="csv-guide-block csv-guide-no">
+        <b><X size={14} /> Hindari</b>
+        <ul>
+          <li>Angka dengan simbol atau satuan, mis. <code>Rp 10.000</code>, <code>15%</code>, <code>2 pcs</code> — tulis <code>10000</code>, <code>15</code>, <code>2</code>.</li>
+          <li>Sel kosong pada kolom yang dipilih.</li>
+          <li>Data pribadi: nama pelanggan, NIK, nomor HP, alamat, atau email.</li>
+          <li>Data non-usaha atau acak yang tidak punya hubungan logis dengan target.</li>
+        </ul>
+      </div>
+      <p className="csv-guide-note">Kolom teks seperti nama produk atau bulan boleh tetap ada di file; kolom tersebut otomatis tidak dapat dipilih sebagai fitur atau target. Format .csv (pemisah koma atau titik koma dari Excel), maksimal 5 MB, 10.000 baris, dan 30 kolom.</p>
+      <Button variant="outline" className="wide-button" onClick={downloadCsvTemplate}><FileSpreadsheet size={14} /> Unduh template CSV</Button>
+    </Card>
+  );
+}
 
 function RegressionStudio() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<PreviewDataset | null>(null);
   const [features, setFeatures] = useState<string[]>([]);
   const [target, setTarget] = useState("");
-  const [config, setConfig] = useState({ learning_rate: 0.5, epochs: 1000, random_state: 42, quadratic_terms: true, l2_penalty: 0.01, huber_delta: 1.345, tolerance: 1e-8, train_ratio: 0.8 });
+  const [config, setConfig] = useState<TrainingConfig>({ learning_rate: 0.5, epochs: 1000, random_state: 42, quadratic_terms: true, l2_penalty: 0.01, huber_delta: 1.345, tolerance: 1e-8, train_ratio: 0.8 });
   const [result, setResult] = useState<RegressionResult | null>(null);
+  const [trainedWith, setTrainedWith] = useState<TrainingRequest | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [predictionValues, setPredictionValues] = useState<number[]>([]);
   const [newPrediction, setNewPrediction] = useState<number[] | null>(null);
   const [predictBusy, setPredictBusy] = useState(false);
 
+  const minimumRows = minimumRowsForSplit(config.train_ratio);
+  const tooFewRows = preview !== null && preview.rowCount < minimumRows;
+  const selectedMissing = preview ? preview.missingColumns.filter((column) => column === target || features.includes(column)) : [];
+  const ignoredMissing = preview ? preview.missingColumns.filter((column) => !selectedMissing.includes(column)) : [];
+  const textColumns = preview ? preview.headers.filter((column) => !preview.numericColumns.includes(column) && !preview.missingColumns.includes(column)) : [];
+
   function loadCsv(selected: File | null) {
     setError("");
     setResult(null);
+    setTrainedWith(null);
     setNewPrediction(null);
     setFile(selected);
     setPreview(null);
@@ -296,31 +391,41 @@ function RegressionStudio() {
     setTarget("");
     if (!selected) return;
     if (!selected.name.toLowerCase().endsWith(".csv")) {
-      setError("Gunakan file dengan format .csv.");
+      setError("Gunakan file dengan format .csv. Dari Excel: File › Save As › CSV.");
+      setFile(null);
       return;
     }
     if (selected.size > 5 * 1024 * 1024) {
       setError("Ukuran file maksimal 5 MB.");
+      setFile(null);
       return;
     }
     Papa.parse<string[]>(selected, {
       skipEmptyLines: "greedy",
       complete: (parsed) => {
         const [rawHeaders = [], ...rows] = parsed.data;
-        const headers = rawHeaders.map((header) => header.trim());
+        const headers = rawHeaders.map((header) => header.replace(/^﻿/, "").trim());
         const nonEmptyRows = rows.filter((row) => row.some((value) => value.trim() !== ""));
+        const delimiter = parsed.meta.delimiter;
         if (parsed.errors.length || headers.length < 2 || !nonEmptyRows.length) {
-          setError("CSV tidak dapat dibaca. Pastikan ada baris header dan data.");
+          setError("CSV tidak dapat dibaca. Pastikan baris pertama berisi nama kolom, ada minimal 2 kolom, dan ada baris data di bawahnya.");
           setFile(null);
           return;
         }
-        const hasMissing = nonEmptyRows.some((row) => headers.some((_, index) => !row[index]?.trim()));
-        setPreview({ headers, rows: nonEmptyRows.slice(0, 6), rowCount: nonEmptyRows.length, hasMissing });
-        const numeric = headers.filter((_, column) => nonEmptyRows.every((row) => row[column]?.trim() !== "" && Number.isFinite(Number(row[column]))));
-        if (numeric.length > 1) {
-          setFeatures([numeric[0]]);
-          setTarget(numeric[numeric.length - 1]);
+        if (new Set(headers).size !== headers.length) {
+          setError("Nama kolom CSV harus unik. Ganti nama kolom yang sama, lalu unggah ulang.");
+          setFile(null);
+          return;
         }
+        const missingColumns = headers.filter((_, column) => nonEmptyRows.some((row) => !row[column]?.trim()));
+        const numericColumns = headers.filter((_, column) => nonEmptyRows.every((row) => !row[column]?.trim() || isNumericCell(row[column], delimiter)) && nonEmptyRows.some((row) => isNumericCell(row[column], delimiter)));
+        setPreview({ headers, rows: nonEmptyRows.slice(0, 6), rowCount: nonEmptyRows.length, delimiter, numericColumns, missingColumns });
+        if (numericColumns.length < 2) {
+          setError("CSV perlu minimal 2 kolom berisi angka: satu sebagai target dan minimal satu sebagai fitur. Periksa simbol seperti \"Rp\" atau \"%\" di dalam sel.");
+          return;
+        }
+        setFeatures([numericColumns[0]]);
+        setTarget(numericColumns[numericColumns.length - 1]);
       },
       error: () => setError("CSV gagal dibaca."),
     });
@@ -330,23 +435,32 @@ function RegressionStudio() {
     loadCsv(new File([demoCsv], "melba-demo-simulasi.csv", { type: "text/csv" }));
   }
 
+  function trainingFields(request: TrainingRequest) {
+    return {
+      x_columns: JSON.stringify(request.features),
+      y_column: request.target,
+      ...Object.fromEntries(Object.entries(request.config).map(([key, value]) => [key, String(value)])),
+    };
+  }
+
   async function train() {
     if (!file || !features.length || !target) {
       setError("Unggah CSV, pilih setidaknya satu fitur, dan tentukan target terlebih dahulu.");
       return;
     }
+    if (tooFewRows) {
+      setError(`Dataset hanya ${preview?.rowCount} baris; diperlukan minimal ${minimumRows} baris untuk proporsi data uji ini.`);
+      return;
+    }
+    const request: TrainingRequest = { file, features, target, config };
     setBusy(true);
     setError("");
     setResult(null);
+    setNewPrediction(null);
     try {
-      const trained = await analyzeCsv(file, {
-        x_columns: JSON.stringify(features),
-        y_column: target,
-        ...Object.fromEntries(
-          Object.entries(config).map(([key, value]) => [key, String(value)]),
-        ),
-      });
+      const trained = await analyzeCsv(file, trainingFields(request));
       setResult(trained);
+      setTrainedWith(request);
       setPredictionValues(trained.dataset.feature_columns.map(() => 0));
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Analisis gagal diproses.");
@@ -363,7 +477,19 @@ function RegressionStudio() {
       const response = await predict(result.model_id, [predictionValues]);
       setNewPrediction(response.predictions);
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "Prediksi gagal diproses.");
+      if (caught instanceof ApiError && caught.status === 404 && trainedWith) {
+        // The server restarted or another instance answered: retrain deterministically
+        // with the same data and settings, and predict in the same request.
+        try {
+          const retrained = await analyzeCsv(trainedWith.file, { ...trainingFields(trainedWith), prediction_rows: JSON.stringify([predictionValues]) });
+          setResult(retrained);
+          setNewPrediction(retrained.custom_predictions ?? null);
+        } catch (retryError) {
+          setError(retryError instanceof ApiError ? retryError.message : "Prediksi gagal diproses.");
+        }
+      } else {
+        setError(caught instanceof ApiError ? caught.message : "Prediksi gagal diproses.");
+      }
     } finally {
       setPredictBusy(false);
     }
@@ -377,21 +503,27 @@ function RegressionStudio() {
           <Card className="upload-card">
             <div className="card-heading"><div><span className="card-step">01 / DATASET</span><h2>Unggah dataset</h2></div><button className="text-button" onClick={selectDemo}><FileSpreadsheet size={14} /> Gunakan data contoh</button></div>
             <label className="upload-zone">
-              <input type="file" accept=".csv,text/csv" onChange={(event) => loadCsv(event.target.files?.[0] ?? null)} />
+              <input type="file" accept=".csv,text/csv" onChange={(event) => { loadCsv(event.target.files?.[0] ?? null); event.target.value = ""; }} />
               <span className="upload-symbol"><Upload size={19} /></span>
               <b>{file?.name ?? "Letakkan file CSV di sini, atau telusuri"}</b>
-              <small>{file ? `${preview?.rowCount ?? 0} baris · file CSV · ${(file.size / 1024).toFixed(1)} KB` : "Format CSV · Maksimal 5 MB · 10.000 baris"}</small>
+              <small>{file ? `${preview?.rowCount ?? 0} baris · file CSV · ${(file.size / 1024).toFixed(1)} KB` : "Data usaha numerik · Format CSV · Maksimal 5 MB · 10.000 baris"}</small>
             </label>
-            {preview &&             <div className="dataset-summary"><span><FileSpreadsheet size={14} /> {preview.rowCount} baris terdeteksi</span><span>{preview.headers.length} kolom</span><span className={preview.hasMissing ? "summary-warn" : "summary-ok"}>{preview.hasMissing ? "Ditemukan nilai kosong" : "Tidak ada sel kosong"}</span></div>}
-            {preview && <div className="table-scroll"><table className="data-table"><thead><tr>{preview.headers.map((header) => <th key={header}>{header}</th>)}</tr></thead><tbody>{preview.rows.map((row, index) => <tr key={index}>{preview?.headers.map((header, column) => <td key={header}>{row[column] || <span className="missing-cell">kosong</span>}</td>)}</tr>)}</tbody></table></div>}
+            {preview && <div className="dataset-summary"><span><FileSpreadsheet size={14} /> {preview.rowCount} baris terdeteksi</span><span>{preview.headers.length} kolom · {preview.numericColumns.length} numerik</span><span className={selectedMissing.length ? "summary-warn" : "summary-ok"}>{selectedMissing.length ? "Ada sel kosong di kolom terpilih" : "Kolom terpilih lengkap"}</span></div>}
+            {preview && <div className="table-scroll"><table className="data-table"><thead><tr>{preview.headers.map((header) => <th key={header}>{header}</th>)}</tr></thead><tbody>{preview.rows.map((row, index) => <tr key={index}>{preview.headers.map((header, column) => <td key={header}>{row[column] || <span className="missing-cell">kosong</span>}</td>)}</tr>)}</tbody></table></div>}
           </Card>
           {preview && <Card>
             <div className="card-heading"><div><span className="card-step">02 / VARIABEL</span><h2>Pemilihan fitur</h2></div></div>
-            <label className="field-label">Variabel independen (X)<small>Pilih satu atau beberapa fitur numerik.</small></label>
-            <div className="checkbox-grid">{preview.headers.filter((column) => column !== target).map((column) => <label className="checkbox-option" key={column}><input type="checkbox" checked={features.includes(column)} onChange={(event) => setFeatures((current) => event.target.checked ? [...current, column] : current.filter((value) => value !== column))} /><span>{column}</span></label>)}</div>
-            <label className="field-label" htmlFor="target-select">Variabel dependen (Y)</label>
-            <div className="select-wrap"><select id="target-select" value={target} onChange={(event) => { setTarget(event.target.value); setFeatures((current) => current.filter((feature) => feature !== event.target.value)); }}><option value="">Pilih target</option>{preview.headers.filter((column) => !features.includes(column)).map((column) => <option value={column} key={column}>{column}</option>)}</select><ChevronDown size={15} /></div>
-            {preview.hasMissing && <Notice tone="error">Data kosong terdeteksi. Backend MELBA tidak mengisi nilai yang hilang secara otomatis; perbaiki CSV sebelum pelatihan.</Notice>}
+            <label className="field-label">Variabel independen (X)<small>Pilih satu atau beberapa fitur numerik yang diduga memengaruhi target.</small></label>
+            <div className="checkbox-grid">{preview.headers.filter((column) => column !== target).map((column) => {
+              const numeric = preview.numericColumns.includes(column);
+              return <label className={`checkbox-option ${numeric ? "" : "checkbox-disabled"}`} key={column} title={numeric ? undefined : "Kolom ini berisi teks, jadi tidak dapat dipakai sebagai fitur."}><input type="checkbox" disabled={!numeric} checked={features.includes(column)} onChange={(event) => setFeatures((current) => event.target.checked ? [...current, column] : current.filter((value) => value !== column))} /><span>{column}</span>{!numeric && <small className="column-tag">teks</small>}</label>;
+            })}</div>
+            <label className="field-label" htmlFor="target-select">Variabel dependen (Y)<small>Angka yang ingin diprediksi, misalnya penjualan.</small></label>
+            <div className="select-wrap"><select id="target-select" value={target} onChange={(event) => { setTarget(event.target.value); setFeatures((current) => current.filter((feature) => feature !== event.target.value)); }}><option value="">Pilih target</option>{preview.numericColumns.filter((column) => !features.includes(column)).map((column) => <option value={column} key={column}>{column}</option>)}</select><ChevronDown size={15} /></div>
+            {textColumns.length > 0 && <Notice tone="info">Kolom teks ({textColumns.join(", ")}) tidak dipakai dalam pelatihan. Jika kolom tersebut seharusnya angka, hapus simbol seperti "Rp", "%", atau satuan di dalam sel.</Notice>}
+            {selectedMissing.length > 0 && <Notice tone="error">Kolom terpilih memiliki sel kosong: {selectedMissing.join(", ")}. MELBA tidak mengisi nilai yang hilang secara otomatis; lengkapi data atau pilih kolom lain.</Notice>}
+            {ignoredMissing.length > 0 && selectedMissing.length === 0 && <Notice tone="info">Sel kosong pada kolom yang tidak dipilih ({ignoredMissing.join(", ")}) diabaikan.</Notice>}
+            {tooFewRows && <Notice tone="error">Dataset berisi {preview.rowCount} baris. Dengan proporsi data uji {Math.round((1 - config.train_ratio) * 100)}%, diperlukan minimal {minimumRows} baris (disarankan 10 atau lebih).</Notice>}
           </Card>}
           {preview && <Card>
             <div className="card-heading"><div><span className="card-step">03 / KONFIGURASI</span><h2>Parameter model</h2></div><span className="subtle-label">Pengaturan bawaan MELBA</span></div>
@@ -405,14 +537,14 @@ function RegressionStudio() {
             </div>
             <label className="toggle-setting"><input type="checkbox" checked={config.quadratic_terms} onChange={(event) => setConfig({ ...config, quadratic_terms: event.target.checked })} /><span><b>Ekspansi fitur kuadrat</b><small>Fitur kuadrat dan interaksi pasangan — perilaku asli model MELBA.</small></span></label>
             <div className="field-help">Toleransi mengikuti nilai bawaan API (1e-8). Huber loss dan full-batch Gradient Descent merupakan bagian dari model MELBA.</div>
-            <Button className="wide-button" onClick={train} disabled={busy || !file || !features.length || !target}>{busy ? <><LoaderCircle className="spin" size={16} /> Melatih MELBA…</> : <><Play size={15} /> Latih model dan uji pada data terpisah</>}</Button>
+            <Button className="wide-button" onClick={train} disabled={busy || !file || !features.length || !target || tooFewRows || selectedMissing.length > 0}>{busy ? <><LoaderCircle className="spin" size={16} /> Melatih MELBA…</> : <><Play size={15} /> Latih model dan uji pada data terpisah</>}</Button>
           </Card>}
-          {!preview && <Card className="empty-state"><span><Database size={22} /></span><h3>Mulai dari dataset</h3><p>Unggah CSV atau buka dataset simulasi di atas untuk mengonfigurasi regresi.</p><small>Demo CSV berisi data sintetis, bukan observasi bisnis nyata.</small></Card>}
+          {!preview && <Card className="empty-state"><span><Database size={22} /></span><h3>Mulai dari dataset</h3><p>Unggah CSV data usaha Anda, unduh template di panel panduan, atau buka dataset simulasi di atas.</p><small>Demo CSV berisi data sintetis, bukan observasi bisnis nyata.</small></Card>}
         </div>
         <div className="studio-right">
+          <CsvGuide />
           <Card className="engine-info-card"><span className="engine-info-icon"><BrainCircuit size={20} /></span><h3>MELBA Mesin Regresi</h3><p>Fitur yang ditawarkan mengikuti kode sumber model MELBA v0.2.0.</p><div className="engine-config-list"><span><Check size={14} /> Huber Regression</span><span><Check size={14} /> Regularisasi L2</span><span><Check size={14} /> Fitur terstandarisasi</span><span><Check size={14} /> Gradient Descent</span><span><Check size={14} /> Suku kuadrat opsional</span><span><Check size={14} /> MAE · MSE · RMSE · R²</span></div><a href="https://github.com/NezzyGremory/MELBA/blob/main/melba/model.py" target="_blank" rel="noreferrer">Lihat kode sumber model <ArrowUpRight size={14} /></a></Card>
-          <Card className="split-card"><div><span className="split-icon"><ShieldCheck size={16} /></span><b>Evaluasi data uji terpisah</b></div><p>Data diacak secara konsisten agar hasilnya dapat diulang. Model hanya dilatih pada baris data latih; semua metrik diukur terpisah di baris data uji.</p><small>Minimal 2 baris pada setiap pembagian data.</small></Card>
-          <Card className="empty-state result-placeholder"><span><Activity size={22} /></span><h3>Hasil analisis akan tampil di sini</h3><p>Hasil akan tersedia setelah file berhasil diproses oleh backend MELBA.</p></Card>
+          <Card className="split-card"><div><span className="split-icon"><ShieldCheck size={16} /></span><b>Evaluasi data uji terpisah</b></div><p>Data diacak secara konsisten agar hasilnya dapat diulang. Model hanya dilatih pada baris data latih; semua metrik diukur terpisah di baris data uji.</p><small>Minimal 2 baris pada setiap pembagian data ({minimumRows} baris untuk proporsi saat ini).</small></Card>
         </div>
       </div>
       {error && <Notice tone="error">{error}</Notice>}
@@ -478,9 +610,10 @@ const pointClassificationLabels: Record<string, string> = {
 function EconomicCalculator() {
   const [mode, setMode] = useState<EconMode>("demand");
   const [values, setValues] = useState({ a: "100", b: "2", c: "20", d: "3", price: "10", fixed_cost: "2000000", variable_cost: "20000", quantity: "100", function: "cost", coefficients: "100, 10, 2", optimization_coefficients: "-100, 40, -3", minimum_quantity: "0", maximum_quantity: "20" });
-  const [result, setResult] = useState<ResultMap | null>(null);
+  const [result, setResult] = useState<{ mode: EconMode; data: ResultMap } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const requestId = useRef(0);
   const modes: { key: EconMode; label: string; icon: typeof Calculator; formula: string }[] = [
     { key: "demand", label: "Permintaan & penawaran", icon: TrendingUp, formula: "Qd = a − bP · Qs = c + dP" },
     { key: "cost", label: "Biaya, pendapatan & profit", icon: BriefcaseBusiness, formula: "TC = FC + vQ · TR = P × Q · π = TR − TC" },
@@ -496,6 +629,8 @@ function EconomicCalculator() {
   }
   async function calculate(event: FormEvent) {
     event.preventDefault();
+    const currentRequest = ++requestId.current;
+    const requestMode = mode;
     setBusy(true);
     setError("");
     setResult(null);
@@ -519,11 +654,13 @@ function EconomicCalculator() {
         payload = { a: number("a"), b: number("b"), price: number("price") };
       }
       const response = await postEconomics<ResultMap>(endpoint, payload);
-      setResult(response);
+      if (currentRequest !== requestId.current) return;
+      setResult({ mode: requestMode, data: response });
     } catch (caught) {
+      if (currentRequest !== requestId.current) return;
       setError(caught instanceof ApiError ? caught.message : caught instanceof Error ? caught.message : "Perhitungan gagal diproses.");
     } finally {
-      setBusy(false);
+      if (currentRequest === requestId.current) setBusy(false);
     }
   }
 
@@ -531,7 +668,7 @@ function EconomicCalculator() {
     <div className="page-stack">
       <PageTitle eyebrow="MESIN MATEMATIKA BISNIS" title="Kalkulator Ekonomi" description="Hitung fungsi ekonomi menggunakan modul asli MELBA. Parameter dan asumsi selalu ditampilkan bersama hasil." action={<span className="version-chip"><Calculator size={14} /> Menggunakan library MELBA</span>} />
       <div className="economics-layout">
-        <div className="econ-tabs">{modes.map(({ key, label, icon: Icon }) => <button key={key} className={`econ-tab ${mode === key ? "econ-tab-active" : ""}`} onClick={() => { setMode(key); setResult(null); setError(""); if (key === "cost" && values.price === "10") update("price", "50000"); if (key !== "cost" && values.price === "50000") update("price", "10"); }}><Icon size={16} /><span>{label}</span><ArrowUpRight size={13} /></button>)}</div>
+        <div className="econ-tabs">{modes.map(({ key, label, icon: Icon }) => <button key={key} className={`econ-tab ${mode === key ? "econ-tab-active" : ""}`} onClick={() => { requestId.current += 1; setBusy(false); setMode(key); setResult(null); setError(""); if (key === "cost" && values.price === "10") update("price", "50000"); if (key !== "cost" && values.price === "50000") update("price", "10"); }}><Icon size={16} /><span>{label}</span><ArrowUpRight size={13} /></button>)}</div>
         <div className="econ-workspace">
           <Card className="econ-form-card"><form onSubmit={calculate}>
             <div className="card-heading"><div><span className="card-step">MODUL EKONOMI MELBA</span><h2>{modes.find((item) => item.key === mode)?.label}</h2></div><span className="formula-chip">{modes.find((item) => item.key === mode)?.formula}</span></div>
@@ -547,7 +684,7 @@ function EconomicCalculator() {
           <Card className="econ-result-card"><div className="card-heading"><div><span className="card-step">PERHITUNGAN LANGSUNG</span><h2>Hasil & interpretasi</h2></div><span className="source-badge"><span /> API MELBA</span></div>
             {error && <Notice tone="error">{error}</Notice>}
             {!result && !error && <div className="empty-state econ-empty"><span><Calculator size={21} /></span><h3>Menunggu parameter</h3><p>Isi asumsi lalu hitung. Formula dan hasil aktual akan muncul di sini.</p></div>}
-            {result && <EconomicsResult mode={mode} result={result} />}
+            {result && result.mode === mode && <EconomicsResult mode={result.mode} result={result.data} />}
           </Card>
         </div>
       </div>
@@ -567,11 +704,12 @@ function parseCoefficients(value: string) {
 function EconomicsResult({ mode, result }: { mode: EconMode; result: ResultMap }) {
   const curve = result.curve as Record<string, number[]> | undefined;
   const chartData = useMemo(() => {
+    const series = (key: string): number[] => (curve && Array.isArray(curve[key]) ? curve[key] : []);
     if (!curve) return [];
-    if (mode === "demand") return curve.prices.map((value, index) => ({ x: value, demand: curve.demand[index], supply: curve.supply[index] }));
-    if (mode === "cost") return curve.quantities.map((value, index) => ({ x: value, cost: curve.cost[index], revenue: curve.revenue[index] }));
-    if (mode === "optimization") return curve.quantities.map((value, index) => ({ x: value, profit: curve.profit[index] }));
-    if (mode === "marginal") return curve.quantities.map((value, index) => ({ x: value, function: curve.function[index], marginal: curve.marginal[index] }));
+    if (mode === "demand") return series("prices").map((value, index) => ({ x: value, demand: series("demand")[index], supply: series("supply")[index] }));
+    if (mode === "cost") return series("quantities").map((value, index) => ({ x: value, cost: series("cost")[index], revenue: series("revenue")[index] }));
+    if (mode === "optimization") return series("quantities").map((value, index) => ({ x: value, profit: series("profit")[index] }));
+    if (mode === "marginal") return series("quantities").map((value, index) => ({ x: value, function: series("function")[index], marginal: series("marginal")[index] }));
     return [];
   }, [curve, mode]);
   const amount = (key: string) => typeof result[key] === "number" ? Number(result[key]).toLocaleString("id-ID", { maximumFractionDigits: 3 }) : "—";
@@ -676,7 +814,7 @@ function TestingLab() {
   }
   const passed = tests.filter((test) => test.pass).length;
   const failed = tests.length - passed;
-  return <div className="page-stack"><PageTitle eyebrow="PENGUJIAN INTERAKTIF" title="Lab Pengujian" description="Jalankan kasus uji melalui FastAPI dan bandingkan respons API dengan nilai harapan yang dihitung terpisah." action={<span className="version-chip"><FlaskConical size={14} /> Verifikasi backend</span>} /><div className="testing-layout"><Card className="testing-controls"><div className="card-heading"><div><span className="card-step">KONFIGURASI PENGUJIAN</span><h2>Pilih mode pengujian</h2></div></div><div className="mode-toggle"><button className={mode === "demo" ? "mode-active" : ""} onClick={() => setMode("demo")}>Mode demo</button><button className={mode === "custom" ? "mode-active" : ""} onClick={() => setMode("custom")}>Mode khusus</button></div><div className="demo-description"><FlaskConical size={15} /><p>{mode === "demo" ? "Contoh deterministik dan dataset regresi sintetis. Tidak merepresentasikan data perusahaan." : "Sesuaikan asumsi skenario biaya, pendapatan, dan profit. Kasus lainnya tetap menggunakan acuan matematika yang tertera."}</p></div>{mode === "custom" && <div className="form-grid custom-test-fields"><NumberField label="Biaya tetap · FC (Rp)" value={fixedCost} min={0} step={100000} onChange={setFixedCost} /><NumberField label="Biaya variabel · v (Rp)" value={variableCost} min={0} step={1000} onChange={setVariableCost} /><NumberField label="Harga jual · P (Rp)" value={price} min={0} step={1000} onChange={setPrice} /><NumberField label="Kuantitas · Q" value={quantity} min={0} onChange={setQuantity} /></div>}<div className="test-list">{["Biaya · Pendapatan · Profit", "Keseimbangan pasar", "Elastisitas harga", "Biaya marginal", "Optimasi profit berbatas", "Validasi input tidak valid", "Prediksi regresi"].map((item) => <div key={item}><span><Check size={13} /></span>{item}</div>)}</div><Button className="wide-button" onClick={runTests} disabled={busy}>{busy ? <><LoaderCircle className="spin" size={15} /> Menjalankan rangkaian pengujian…</> : <><Play size={15} /> Jalankan {mode === "demo" ? "demo" : "khusus"} pengujian</>}</Button>{error && <Notice tone="error">{error}</Notice>}</Card><Card className="test-results-card"><div className="card-heading"><div><span className="card-step">HASIL API LANGSUNG</span><h2>Hasil pengujian</h2></div>{completed && <span className={`test-summary ${failed ? "has-failures" : ""}`}>{passed}/{tests.length} lulus</span>}</div>{!completed && <div className="empty-state"><span><FlaskConical size={22} /></span><h3>Belum ada pengujian</h3><p>Kasus uji memanggil backend aktif, bukan menggunakan angka hasil tetap.</p></div>}{completed && <><div className="test-summary-strip"><span><i className="pass-dot" /> {passed} lulus</span><span><i className="fail-dot" /> {failed} gagal</span></div><div className="test-case-list">{tests.map((test) => <div className="test-case" key={test.name}><span className={`test-status ${test.pass ? "pass" : "fail"}`}>{test.pass ? <Check size={12} /> : <X size={12} />}</span><div className="test-case-body"><b>{test.name}</b><small>INPUT · {test.input}</small><small>NILAI HARAPAN · {test.expected}</small><small>HASIL AKTUAL · {test.actual}</small>{test.error && <small className="test-error">{test.error}</small>}</div><span className={`test-word ${test.pass ? "pass" : "fail"}`}>{test.pass ? "LULUS" : "GAGAL"}</span></div>)}</div><p className="test-footnote">Nilai harapan matematika dihitung secara independen dari endpoint API. Pemeriksaan regresi memastikan pemisahan data uji dan respons metrik; skor bukan ambang akurasi.</p></>}</Card></div></div>;
+  return <div className="page-stack"><PageTitle eyebrow="PENGUJIAN INTERAKTIF" title="Lab Pengujian" description="Jalankan kasus uji melalui FastAPI dan bandingkan respons API dengan nilai harapan yang dihitung terpisah." action={<span className="version-chip"><FlaskConical size={14} /> Verifikasi backend</span>} /><div className="testing-layout"><Card className="testing-controls"><div className="card-heading"><div><span className="card-step">KONFIGURASI PENGUJIAN</span><h2>Pilih mode pengujian</h2></div></div><div className="mode-toggle"><button className={mode === "demo" ? "mode-active" : ""} onClick={() => setMode("demo")}>Mode demo</button><button className={mode === "custom" ? "mode-active" : ""} onClick={() => setMode("custom")}>Mode khusus</button></div><div className="demo-description"><FlaskConical size={15} /><p>{mode === "demo" ? "Contoh deterministik dan dataset regresi sintetis. Tidak merepresentasikan data perusahaan." : "Sesuaikan asumsi skenario biaya, pendapatan, dan profit. Kasus lainnya tetap menggunakan acuan matematika yang tertera."}</p></div>{mode === "custom" && <div className="form-grid custom-test-fields"><NumberField label="Biaya tetap · FC (Rp)" value={fixedCost} min={0} step={100000} onChange={setFixedCost} /><NumberField label="Biaya variabel · v (Rp)" value={variableCost} min={0} step={1000} onChange={setVariableCost} /><NumberField label="Harga jual · P (Rp)" value={price} min={0} step={1000} onChange={setPrice} /><NumberField label="Kuantitas · Q" value={quantity} min={0} onChange={setQuantity} /></div>}<div className="test-list">{["Biaya · Pendapatan · Profit", "Keseimbangan pasar", "Elastisitas harga", "Biaya marginal", "Optimasi profit berbatas", "Domain elastisitas tidak valid", "Demo regresi dengan hold-out"].map((item) => <div key={item}><span><Check size={13} /></span>{item}</div>)}</div><Button className="wide-button" onClick={runTests} disabled={busy}>{busy ? <><LoaderCircle className="spin" size={15} /> Menjalankan rangkaian pengujian…</> : <><Play size={15} /> Jalankan {mode === "demo" ? "demo" : "khusus"} pengujian</>}</Button>{error && <Notice tone="error">{error}</Notice>}</Card><Card className="test-results-card"><div className="card-heading"><div><span className="card-step">HASIL API LANGSUNG</span><h2>Hasil pengujian</h2></div>{completed && <span className={`test-summary ${failed ? "has-failures" : ""}`}>{passed}/{tests.length} lulus</span>}</div>{!completed && <div className="empty-state"><span><FlaskConical size={22} /></span><h3>Belum ada pengujian</h3><p>Kasus uji memanggil backend aktif, bukan menggunakan angka hasil tetap.</p></div>}{completed && <><div className="test-summary-strip"><span><i className="pass-dot" /> {passed} lulus</span><span><i className="fail-dot" /> {failed} gagal</span></div><div className="test-case-list">{tests.map((test) => <div className="test-case" key={test.name}><span className={`test-status ${test.pass ? "pass" : "fail"}`}>{test.pass ? <Check size={12} /> : <X size={12} />}</span><div className="test-case-body"><b>{test.name}</b><small>INPUT · {test.input}</small><small>NILAI HARAPAN · {test.expected}</small><small>HASIL AKTUAL · {test.actual}</small>{test.error && <small className="test-error">{test.error}</small>}</div><span className={`test-word ${test.pass ? "pass" : "fail"}`}>{test.pass ? "LULUS" : "GAGAL"}</span></div>)}</div><p className="test-footnote">Nilai harapan matematika dihitung secara independen dari endpoint API. Pemeriksaan regresi memastikan pemisahan data uji dan respons metrik; skor bukan ambang akurasi.</p></>}</Card></div></div>;
 }
 
 type PricingMethod = BusinessPricingResult["pricing_goal"]["method"];

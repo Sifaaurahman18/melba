@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import csv
 import io
 import json
 import uuid
+from collections import OrderedDict
 
 import numpy as np
 import pandas as pd
@@ -16,7 +18,44 @@ router = APIRouter(prefix="/api/regression", tags=["Regression"])
 MAX_CSV_BYTES = 5 * 1024 * 1024
 MAX_ROWS = 10_000
 MAX_COLUMNS = 30
-_models: dict[str, tuple[MELBA, list[str]]] = {}
+MAX_STORED_MODELS = 100
+_models: OrderedDict[str, tuple[MELBA, list[str]]] = OrderedDict()
+
+
+def minimum_rows_for_split(train_ratio: float) -> int:
+    """Smallest dataset size giving at least 2 training and 2 testing rows."""
+    rows = 4
+    while True:
+        training = int(rows * train_ratio)
+        if training >= 2 and rows - training >= 2:
+            return rows
+        rows += 1
+
+
+def _store_model(model: MELBA, features: list[str]) -> str:
+    model_id = str(uuid.uuid4())
+    _models[model_id] = (model, features)
+    while len(_models) > MAX_STORED_MODELS:
+        _models.popitem(last=False)
+    return model_id
+
+
+def _read_csv(content: bytes) -> pd.DataFrame:
+    text = content.decode("utf-8-sig")
+    first_line = text.splitlines()[0] if text.splitlines() else ""
+    semicolon = first_line.count(";") > first_line.count(",")
+    delimiter = ";" if semicolon else ","
+    header = next(csv.reader([first_line], delimiter=delimiter), [])
+    names = [name.strip() for name in header]
+    if len(names) != len(set(names)):
+        raise _bad_request("Nama kolom CSV harus unik.")
+    dataframe = pd.read_csv(
+        io.StringIO(text),
+        sep=delimiter,
+        decimal="," if semicolon else ".",
+    )
+    dataframe.columns = [str(column).strip() for column in dataframe.columns]
+    return dataframe
 
 
 class RegressionConfig(StrictModel):
@@ -46,6 +85,7 @@ async def analyze(
     l2_penalty: float = Form(default=0.01, ge=0),
     huber_delta: float = Form(default=1.345, gt=0),
     quadratic_terms: bool = Form(default=True),
+    prediction_rows: str | None = Form(default=None),
 ) -> dict:
     if not file.filename or not file.filename.lower().endswith(".csv"):
         raise _bad_request("Unggah file berekstensi .csv.")
@@ -55,7 +95,7 @@ async def analyze(
     if not content:
         raise _bad_request("File CSV kosong.")
     try:
-        dataframe = pd.read_csv(io.BytesIO(content))
+        dataframe = _read_csv(content)
     except (
         UnicodeDecodeError,
         pd.errors.EmptyDataError,
@@ -72,11 +112,6 @@ async def analyze(
         raise _bad_request(
             f"Batas CSV adalah {MAX_ROWS:,} baris dan {MAX_COLUMNS} kolom."
         )
-    if dataframe.columns.has_duplicates:
-        raise _bad_request("Nama kolom CSV harus unik.")
-    if dataframe.isna().any().any():
-        missing = dataframe.columns[dataframe.isna().any()].tolist()
-        raise _bad_request(f"CSV berisi nilai kosong pada kolom: {', '.join(missing)}.")
 
     try:
         features = json.loads(x_columns)
@@ -97,6 +132,9 @@ async def analyze(
     if unknown:
         raise _bad_request(f"Kolom tidak ditemukan: {', '.join(unknown)}.")
     selected = dataframe[[*features, y_column]].copy()
+    if selected.isna().any().any():
+        missing = selected.columns[selected.isna().any()].tolist()
+        raise _bad_request(f"CSV berisi nilai kosong pada kolom: {', '.join(missing)}.")
     for column in selected.columns:
         try:
             selected[column] = pd.to_numeric(selected[column], errors="raise")
@@ -110,9 +148,37 @@ async def analyze(
     training_count = int(sample_count * train_ratio)
     testing_count = sample_count - training_count
     if training_count < 2 or testing_count < 2:
+        minimum = minimum_rows_for_split(train_ratio)
         raise _bad_request(
-            "Diperlukan minimal 4 baris agar data training dan testing masing-masing berisi 2 baris."
+            f"Dataset berisi {sample_count} baris. Dengan proporsi data uji "
+            f"{round((1 - train_ratio) * 100)}%, diperlukan minimal {minimum} baris "
+            "agar data latih dan data uji masing-masing berisi 2 baris."
         )
+
+    extra_rows: list[list[float]] | None = None
+    if prediction_rows:
+        try:
+            extra_rows = json.loads(prediction_rows)
+        except json.JSONDecodeError as exc:
+            raise _bad_request("Format baris prediksi tidak valid.") from exc
+        if (
+            not isinstance(extra_rows, list)
+            or not 1 <= len(extra_rows) <= 500
+            or any(
+                not isinstance(row, list)
+                or len(row) != len(features)
+                or any(
+                    isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not np.isfinite(value)
+                    for value in row
+                )
+                for row in extra_rows
+            )
+        ):
+            raise _bad_request(
+                f"Setiap baris prediksi harus memiliki {len(features)} nilai fitur numerik."
+            )
 
     generator = np.random.default_rng(random_state)
     order = generator.permutation(sample_count)
@@ -133,11 +199,13 @@ async def analyze(
         model.fit(X[train_indices], y[train_indices])
         predicted = model.predict(X[test_indices])
         metrics = model.evaluate(X[test_indices], y[test_indices])
+        custom_predictions = (
+            model.predict(np.asarray(extra_rows, dtype=float)) if extra_rows else None
+        )
     except (ValueError, RuntimeError, ArithmeticError, OverflowError) as exc:
         raise _bad_request(f"Model MELBA gagal dilatih: {exc}") from exc
 
-    model_id = str(uuid.uuid4())
-    _models[model_id] = (model, features)
+    model_id = _store_model(model, features)
     sample_limit = min(testing_count, 250)
     predictions = [
         {
@@ -170,6 +238,11 @@ async def analyze(
             "iterations": model.n_iter_,
             "converged": model.converged_,
         },
+        "custom_predictions": (
+            [float(value) for value in custom_predictions]
+            if custom_predictions is not None
+            else None
+        ),
         "note": "Evaluasi dihitung pada data pengujian yang tidak digunakan untuk melatih model.",
     }
 
@@ -182,6 +255,7 @@ def predict(request: PredictionRequest) -> dict:
             status_code=404,
             detail="Model tidak ditemukan atau server telah dimulai ulang. Latih model kembali.",
         )
+    _models.move_to_end(request.model_id)
     model, feature_columns = stored
     if any(len(row) != len(feature_columns) for row in request.rows):
         raise _bad_request(
