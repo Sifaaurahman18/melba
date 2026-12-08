@@ -569,9 +569,19 @@ function RegressionStudio() {
   );
 }
 
-function NumberField({ label, value, min, max, step = 1, clearZeroOnFocus = false, onChange }: { label: string; value: number; min?: number; max?: number; step?: number; clearZeroOnFocus?: boolean; onChange: (value: number) => void }) {
-  const [focused, setFocused] = useState(false);
-  return <label className="field-label">{label}<input className="field-control" type="number" value={clearZeroOnFocus && focused && value === 0 ? "" : value} min={min} max={max} step={step} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onKeyDown={(event) => { if (clearZeroOnFocus && event.currentTarget.value === "0" && /^[1-9]$/.test(event.key)) { event.preventDefault(); setFocused(false); onChange(Number(event.key)); } }} onChange={(event) => { setFocused(false); onChange(Number(event.target.value)); }} /></label>;
+function NumberField({ label, value, min, max, step = 1, onChange }: { label: string; value: number; min?: number; max?: number; step?: number | "any"; clearZeroOnFocus?: boolean; onChange: (value: number) => void }) {
+  // Teks draf memungkinkan kolom dikosongkan dan mencegah angka nol di depan ("09" -> "9").
+  const [draft, setDraft] = useState<string | null>(null);
+  return <label className="field-label">{label}<input className="field-control" type="number" value={draft ?? String(value)} min={min} max={max} step={step}
+    onFocus={() => setDraft(value === 0 ? "" : String(value))}
+    onBlur={() => setDraft(null)}
+    onKeyDown={(event) => { if (event.currentTarget.value === "0" && /^[1-9]$/.test(event.key)) { event.preventDefault(); setDraft(event.key); onChange(Number(event.key)); } }}
+    onChange={(event) => {
+      const raw = event.target.value.replace(/^(-?)0+(?=\d)/, "$1");
+      setDraft(raw);
+      const parsed = Number(raw);
+      onChange(raw === "" || !Number.isFinite(parsed) ? 0 : parsed);
+    }} /></label>;
 }
 
 function downloadModel(result: RegressionResult) {
@@ -618,7 +628,7 @@ function RegressionOutput({ result, predictionValues, setPredictionValues, newPr
         <p className="chart-caption">Persentase menunjukkan porsi bobot koefisien (terstandarisasi) per fitur; suku kuadrat dihitung penuh, interaksi dibagi dua. Tanda + berarti target cenderung naik saat suku itu naik. Ini menggambarkan model, bukan hubungan sebab-akibat.</p>
       </Card>
       <div className="result-chart-grid"><Card><div className="card-heading"><div><span className="card-step">ANALISIS GALAT</span><h2>Plot residu</h2></div></div><div className="chart-container"><ResponsiveContainer width="100%" height="100%"><ScatterChart><CartesianGrid strokeDasharray="3 3" stroke="#e8edf5" /><XAxis type="number" dataKey="predicted" name="Prediksi" tick={{ fontSize: 11 }} label={{ value: "Prediksi", position: "insideBottom", offset: -3, fontSize: 11 }} /><YAxis type="number" dataKey="residual" name="Residu" tick={{ fontSize: 11 }} /><Tooltip cursor={{ strokeDasharray: "3 3" }} /><ReferenceLine y={0} stroke="#8da0bc" strokeDasharray="4 4" /><Scatter data={result.predictions} fill="#3b82f6" name="Residu" /></ScatterChart></ResponsiveContainer></div></Card>
-        <Card className="prediction-card"><div className="card-heading"><div><span className="card-step">INFERENSI MODEL</span><h2>Coba prediksi</h2></div></div><p>Masukkan nilai fitur dalam urutan yang ditampilkan. Model dikirim dalam format JSON MELBA, jadi prediksi tetap berjalan walau server sempat dimulai ulang.</p>{result.dataset.feature_columns.map((feature, index) => <label className="field-label" key={feature}>{feature}<input className="field-control" type="number" value={predictionValues[index] ?? 0} onChange={(event) => { const next = [...predictionValues]; next[index] = Number(event.target.value); setPredictionValues(next); }} /></label>)}<Button onClick={runPrediction} disabled={predictBusy}>{predictBusy ? <LoaderCircle className="spin" size={15} /> : <Play size={14} />} Prediksi dengan MELBA</Button>{newPrediction && <div className="prediction-value"><small>ESTIMASI {result.dataset.target_column.toUpperCase()}</small><b>{newPrediction[0].toLocaleString("id-ID", { maximumFractionDigits: 3 })}</b></div>}</Card></div>
+        <Card className="prediction-card"><div className="card-heading"><div><span className="card-step">INFERENSI MODEL</span><h2>Coba prediksi</h2></div></div><p>Masukkan nilai fitur dalam urutan yang ditampilkan. Model dikirim dalam format JSON MELBA, jadi prediksi tetap berjalan walau server sempat dimulai ulang.</p>{result.dataset.feature_columns.map((feature, index) => <NumberField key={feature} label={feature} value={predictionValues[index] ?? 0} step="any" onChange={(value) => { const next = [...predictionValues]; next[index] = value; setPredictionValues(next); }} />)}<Button onClick={runPrediction} disabled={predictBusy}>{predictBusy ? <LoaderCircle className="spin" size={15} /> : <Play size={14} />} Prediksi dengan MELBA</Button>{newPrediction && <div className="prediction-value"><small>ESTIMASI {result.dataset.target_column.toUpperCase()}</small><b>{newPrediction[0].toLocaleString("id-ID", { maximumFractionDigits: 3 })}</b></div>}</Card></div>
       <Notice tone="info">{result.note} Prediksi adalah estimasi berdasarkan data, bukan jaminan penjualan atau hubungan sebab-akibat.</Notice>
     </div>
   );
