@@ -62,7 +62,6 @@ import {
   Routes,
   useLocation,
   useNavigate,
-  useOutletContext,
 } from "react-router-dom";
 import { Button, Card, Metric, Notice, PageTitle } from "./components/ui";
 import {
@@ -274,7 +273,6 @@ function Feature({ icon, title, text }: { icon: ReactNode; title: string; text: 
 }
 
 function Overview() {
-  const { status, version } = useOutletContext<BackendStatus>();
   const quick = navItems.slice(1);
   return (
     <div className="page-stack">
