@@ -877,18 +877,9 @@ function ResultStat({ label, value }: { label: string; value: string }) {
   return <div className="result-stat"><small>{label}</small><b>{value}</b></div>;
 }
 
-const formulaIdLabels: Record<string, string> = {
-  "linear-regression": "regresi-linear",
-  demand: "permintaan",
-  supply: "penawaran",
-  equilibrium: "keseimbangan",
-  cost: "biaya",
-  revenue: "pendapatan",
-  profit: "keuntungan",
-  derivatives: "turunan",
-  optimization: "optimasi",
-  elasticity: "elastisitas",
-};
+function RichText({ text }: { text: string }) {
+  return <>{text.split(/(\$[^$]+\$)/g).map((part, index) => part.startsWith("$") && part.endsWith("$") && part.length > 2 ? <InlineMath key={index} math={part.slice(1, -1)} /> : <span key={index}>{part}</span>)}</>;
+}
 
 function Formulas() {
   const [formulas, setFormulas] = useState<Formula[]>([]);
@@ -900,7 +891,7 @@ function Formulas() {
   }, []);
   const categories = useMemo(() => ["Semua topik", ...new Set(formulas.map((formula) => formula.category))], [formulas]);
   const visible = category === "Semua topik" ? formulas : formulas.filter((formula) => formula.category === category);
-  return <div className="page-stack"><PageTitle eyebrow="PUSAT RUMUS & PEMBELAJARAN" title="Pelajari matematikanya." description="Definisi, notasi, contoh angka, dan cara menghubungkan setiap konsep ke kalkulator MELBA." action={<span className="version-chip"><BookOpen size={14} /> 10 konsep</span>} /><div className="filter-tabs">{categories.map((item) => <button key={item} className={category === item ? "filter-active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>{loading && <Notice>Memuat materi dari API MELBA…</Notice>}{error && <Notice tone="error">{error}</Notice>}<div className="formula-learning-grid">{visible.map((formula, index) => <Card className="learning-card" key={formula.id}><div className="learning-card-top"><span className="card-step">{String(index + 1).padStart(2, "0")} / {formula.category.toUpperCase()}</span><span className="formula-id">{formulaIdLabels[formula.id] ?? formula.id}</span></div><h2>{formula.name}</h2><p>{formula.definition}</p><div className="math-display"><BlockMath math={formula.formula} /></div><div className="symbol-list">{formula.symbols.map((symbol) => <span key={symbol}>{symbol}</span>)}</div><div className="example-block"><small>CONTOH</small><p>{formula.example}</p></div><div className="application-block"><small>DI MELBA</small><p>{formula.application}</p></div></Card>)}</div><Notice tone="info">Konsep dan rumus bersumber dari dokumentasi MELBA. Contoh angka bersifat ilustratif; perhatikan asumsi dan batas domain tiap fungsi.</Notice></div>;
+  return <div className="page-stack"><PageTitle eyebrow="PUSAT RUMUS & PEMBELAJARAN" title="Pelajari matematikanya." description="Penjelasan singkat setiap rumus yang dipakai di aplikasi, lengkap dengan arti simbol dan contoh hitungannya." /><div className="filter-tabs">{categories.map((item) => <button key={item} className={category === item ? "filter-active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>{loading && <Notice>Memuat materi dari API MELBA…</Notice>}{error && <Notice tone="error">{error}</Notice>}<div className="formula-learning-grid">{visible.map((formula) => <Card className="learning-card" key={formula.id}><span className="card-step">{formula.category.toUpperCase()}</span><h2>{formula.name}</h2><p>{formula.definition}</p><div className="math-display"><BlockMath math={formula.formula} /></div><dl className="symbol-table">{formula.symbols.map((symbol) => { const [tex, meaning] = symbol.includes("|") ? symbol.split("|") : [null, symbol]; return <div key={symbol}><dt>{tex ? <InlineMath math={tex} /> : null}</dt><dd>{meaning}</dd></div>; })}</dl><div className="example-block"><small>Contoh</small><p><RichText text={formula.example} /></p></div><div className="application-block"><small>Dipakai di</small><p>{formula.application}</p></div></Card>)}</div><Notice tone="info">Angka pada contoh hanya untuk ilustrasi. Coba masukkan angka Anda sendiri di Kalkulator Ekonomi.</Notice></div>;
 }
 
 type TestResult = { name: string; input: ReactNode; expected: ReactNode; actual: ReactNode; pass: boolean; error?: string };

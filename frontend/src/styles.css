@@ -515,3 +515,14 @@ a { color: inherit; text-decoration: none; }
 .test-values dd { margin: 0; color: #2c3b52; font-size: 13px; line-height: 1.7; overflow-x: auto; }
 .test-values .katex { font-size: 1.05em; }
 @media (max-width: 600px) { .test-values { grid-template-columns: 1fr; gap: 0; } .test-values dd { margin-bottom: 4px; } }
+
+/* Rumus & pembelajaran */
+.learning-card h2 { margin-top: 6px; }
+.learning-card > p { min-height: 0; color: #5b6a80; font-size: 13px; }
+.symbol-table { display: grid; gap: 4px; margin: 0; }
+.symbol-table > div { display: grid; grid-template-columns: 76px 1fr; align-items: baseline; gap: 10px; }
+.symbol-table dt { color: #1b2a43; font-size: 13px; }
+.symbol-table dd { margin: 0; color: #5b6a80; font-size: 12.5px; line-height: 1.55; }
+.example-block small, .application-block small { font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0; color: #1b2a43; }
+.example-block p, .application-block p { color: #5b6a80; font-size: 12.5px; line-height: 1.7; }
+.example-block .katex { font-size: 1.02em; }
