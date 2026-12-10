@@ -482,7 +482,7 @@ a { color: inherit; text-decoration: none; }
 .formula-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .formula-list > span { padding: 4px 10px; border-radius: 5px; color: #1b2a43; background: #f2f6fc; font-size: 13px; line-height: 1.6; }
 
-/* Lab pengujian: penjelasan mode */
+/* Cek perhitungan: penjelasan mode */
 .mode-explain { display: grid; gap: 8px; margin: 12px 0; }
 .mode-explain > div { padding: 9px 11px; border: 1px solid #e6ebf2; border-radius: 6px; color: #7a889c; background: #fff; }
 .mode-explain > div.mode-explain-active { border-color: #bdd2f5; color: #45618a; background: #f6f9ff; }
@@ -511,3 +511,10 @@ a { color: inherit; text-decoration: none; }
 .overview-grid p { max-width: 720px; }
 .landing-section-head { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 12px; }
 .landing-section-head > p { max-width: 720px; }
+
+/* Cek perhitungan: nilai hasil pengujian */
+.test-values { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 6px 0 0; }
+.test-values dt { color: #8a98aa; font-size: 12px; line-height: 1.7; }
+.test-values dd { margin: 0; color: #2c3b52; font-size: 13px; line-height: 1.7; overflow-x: auto; }
+.test-values .katex { font-size: 1.05em; }
+@media (max-width: 600px) { .test-values { grid-template-columns: 1fr; gap: 0; } .test-values dd { margin-bottom: 4px; } }
