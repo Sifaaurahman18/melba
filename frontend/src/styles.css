@@ -505,3 +505,9 @@ a { color: inherit; text-decoration: none; }
 .chart-guide ul { margin: 0; padding-left: 18px; }
 .chart-guide li { margin: 3px 0; color: #5b6a80; font-size: 12px; line-height: 1.55; }
 .econ-chart + .chart-guide { margin-top: 4px; }
+
+/* Laman utama: paragraf di bawah judul, bukan di samping */
+.overview-grid { grid-template-columns: 1fr; align-items: start; gap: 14px; }
+.overview-grid p { max-width: 720px; }
+.landing-section-head { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 12px; }
+.landing-section-head > p { max-width: 720px; }

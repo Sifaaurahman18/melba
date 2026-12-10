@@ -241,7 +241,6 @@ function Landing() {
             </ul>
           </article>
         </div>
-        <div className="engine-grid"><article className="engine-card"><div className="engine-card-icon"><BrainCircuit size={21} /></div><div className="engine-card-no">MESIN 01</div><h3>Mesin Regresi</h3><p>Latih model Huber Regression dengan solver GD, SGD, atau Adam, lalu evaluasi dengan MAE, MSE, RMSE, R², dan validasi silang pada data terpisah.</p><div className="tag-row"><span>Huber loss</span><span>GD · SGD · Adam</span><span>Early stopping</span></div></article><article className="engine-card engine-card-blue"><div className="engine-card-icon"><Calculator size={21} /></div><div className="engine-card-no">MESIN 02</div><h3>Matematika Bisnis</h3><p>Jalankan fungsi linear, turunan polinomial, analisis marginal, elastisitas, dan optimasi profit berbatas melalui library MELBA.</p><div className="tag-row"><span>Permintaan & penawaran</span><span>Profit</span><span>Elastisitas</span></div></article></div>
         <div className="about-audience">
           <div><span className="landing-kicker">UNTUK SIAPA MELBA?</span><h3>Belajar, mengajar, dan mengeksplorasi usaha.</h3></div>
           <div className="audience-tags"><span>Mahasiswa</span><span>Pengajar</span><span>Pelaku UMKM</span><span>Penjual produk</span><span>Pemula analisis data</span></div>
