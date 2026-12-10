@@ -198,41 +198,41 @@ function Landing() {
           <div className="hero-copy">
             <h1>Memahami bisnis<br />melalui <span>matematika.</span></h1>
             <p>Platform pembelajaran interaktif yang menggabungkan analisis regresi dengan perhitungan ekonomi, sehingga data bisnis lebih mudah dianalisis, dipahami, dan dijelaskan.</p>
-            <div className="hero-buttons"><a className="hero-button hero-button-primary" href="#features">Jelajahi fitur <ArrowRight size={16} /></a><button className="hero-button hero-button-secondary" onClick={() => navigate("/app")}>Mulai analisis <ArrowUpRight size={16} /></button></div>
+            <div className="hero-buttons"><a className="hero-button hero-button-primary" href="#features">Lihat fitur <ArrowRight size={16} /></a><button className="hero-button hero-button-secondary" onClick={() => navigate("/app")}>Mulai analisis <ArrowUpRight size={16} /></button></div>
             <div className="hero-assurance"><span><ShieldCheck size={14} /> Mesin sumber terbuka</span><span><span className="live-dot" /> MELBA v{MELBA_VERSION}</span></div>
           </div>
           <div className="hero-product" aria-label="Pratinjau aplikasi MELBA">
             <div className="mock-window">
-              <div className="mock-header"><div className="mock-brand"><img className="mock-logo" src={melbaLogo} alt="Logo MELBA" /><small>/ workspace</small></div><span className="mock-state"><i /> Demo lokal</span></div>
+              <div className="mock-header"><div className="mock-brand"><img className="mock-logo" src={melbaLogo} alt="Logo MELBA" /><small>/ workspace</small></div><span className="mock-state"><i /> Contoh tampilan</span></div>
               <div className="mock-body">
                 <aside className="mock-side"><span className="mock-side-active"><Layers3 size={13} /> Ringkasan</span><span><ChartScatter size={13} /> Regresi</span><span><Calculator size={13} /> Ekonomi</span><span><BookOpen size={13} /> Pembelajaran</span></aside>
                 <div className="mock-dashboard">
-                  <div className="mock-welcome"><div><small>IKHTISAR WORKSPACE</small><h3>Memahami bisnis melalui matematika.</h3></div><span><Activity size={13} /> Terhubung ke MELBA</span></div>
-                  <div className="mock-stat-grid"><div><small>MESIN MODEL</small><b>Regresi</b><span>Huber · L2</span></div><div><small>PERANGKAT EKONOMI</small><b>Library API</b><span>Didukung MELBA</span></div></div>
-                  <div className="mock-chart-card"><div className="mock-chart-head"><span>Contoh alur kerja</span><small>PRATINJAU KONSEP</small></div><div className="mock-chart"><div className="mock-y-labels"><span>KELUARAN</span><span>MASUKAN</span></div><svg viewBox="0 0 400 112" preserveAspectRatio="none" role="img" aria-label="Ilustrasi hubungan masukan dan keluaran"><defs><linearGradient id="heroBlue" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#3b82f6" stopOpacity=".25" /><stop offset="1" stopColor="#3b82f6" stopOpacity="0" /></linearGradient></defs><path d="M0 94 C45 82 54 88 90 72 S135 81 167 57 S220 70 254 43 S307 49 340 30 S372 39 400 12 V112 H0Z" fill="url(#heroBlue)" /><path d="M0 94 C45 82 54 88 90 72 S135 81 167 57 S220 70 254 43 S307 49 340 30 S372 39 400 12" fill="none" stroke="#55a1ff" strokeWidth="2" /><circle cx="340" cy="30" r="3" fill="#22d3ee" /></svg></div><div className="mock-legend"><span><i className="blue-key" />Eksplorasi data</span><span><i className="cyan-key" />Keluaran mesin</span></div></div>
-                  <div className="mock-note"><Info size={13} /> Pratinjau konseptual — hasil nyata dihitung setelah data dianalisis.</div>
+                  <div className="mock-welcome"><div><small>IKHTISAR WORKSPACE</small><h3>Memahami bisnis melalui matematika</h3></div><span><Activity size={13} /> Terhubung ke MELBA</span></div>
+                  <div className="mock-stat-grid"><div><small>MODEL</small><b>Regresi</b><span>Huber · L2</span></div><div><small>KALKULATOR</small><b>Ekonomi & BEP</b><span>Rumus bisnis</span></div></div>
+                  <div className="mock-chart-card"><div className="mock-chart-head"><span>Contoh alur kerja</span><small>CONTOH</small></div><div className="mock-chart"><div className="mock-y-labels"><span>KELUARAN</span><span>MASUKAN</span></div><svg viewBox="0 0 400 112" preserveAspectRatio="none" role="img" aria-label="Ilustrasi hubungan masukan dan keluaran"><defs><linearGradient id="heroBlue" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#3b82f6" stopOpacity=".25" /><stop offset="1" stopColor="#3b82f6" stopOpacity="0" /></linearGradient></defs><path d="M0 94 C45 82 54 88 90 72 S135 81 167 57 S220 70 254 43 S307 49 340 30 S372 39 400 12 V112 H0Z" fill="url(#heroBlue)" /><path d="M0 94 C45 82 54 88 90 72 S135 81 167 57 S220 70 254 43 S307 49 340 30 S372 39 400 12" fill="none" stroke="#55a1ff" strokeWidth="2" /><circle cx="340" cy="30" r="3" fill="#22d3ee" /></svg></div><div className="mock-legend"><span><i className="blue-key" />Eksplorasi data</span><span><i className="cyan-key" />Keluaran mesin</span></div></div>
+                  <div className="mock-note"><Info size={13} /> Gambar ini hanya contoh tampilan aplikasi.</div>
                 </div>
               </div>
             </div>
-            <div className="hero-float float-left"><span className="float-icon"><ChartScatter size={16} /></span><div><b>Mesin Regresi</b><small>Huber Regression</small></div></div>
-            <div className="hero-float float-right"><span className="float-icon float-cyan"><Calculator size={16} /></span><div><b>Matematika Bisnis</b><small>Rumus yang dihitung</small></div></div>
+            <div className="hero-float float-left"><span className="float-icon"><ChartScatter size={16} /></span><div><b>Analisis Regresi</b><small>Huber Regression</small></div></div>
+            <div className="hero-float float-right"><span className="float-icon float-cyan"><Calculator size={16} /></span><div><b>Matematika Bisnis</b><small>Biaya, BEP, profit</small></div></div>
           </div>
         </div>
-        <div className="hero-bottom"><span>ALGORITMA BERBASIS PEMBELAJARAN MATEMATIKA BISNIS</span><span>GULIR UNTUK MENJELAJAHI <ArrowDown size={13} /></span></div>
+        <div className="hero-bottom"><span>ALGORITMA BERBASIS PEMBELAJARAN MATEMATIKA BISNIS</span><span>GULIR KE BAWAH <ArrowDown size={13} /></span></div>
       </section>
       <section className="landing-overview section-wrap" id="about">
-        <div className="landing-kicker">01 / TENTANG MELBA</div>
+        <div className="landing-kicker">TENTANG MELBA</div>
         <div className="overview-grid"><h2>Belajar bisnis<br /><span>dengan dasar hitungan.</span></h2><p>MELBA adalah platform pembelajaran interaktif yang menghubungkan analisis data bisnis dan matematika bisnis. Pengguna dapat mencoba perhitungan, mengubah asumsi, lalu melihat bagaimana hasilnya berubah.</p></div>
         <div className="about-story-grid">
           <article className="about-story-card">
             <span className="about-story-label"><Info size={14} /> LATAR BELAKANG</span>
-            <h3>Harga tidak cukup ditentukan dengan menebak.</h3>
+            <h3>Harga tidak cukup ditentukan dengan menebak</h3>
             <p>Pelaku usaha kecil sering menentukan harga dengan mengikuti pesaing atau perkiraan. Padahal, bahan baku, biaya produksi, biaya tetap, kapasitas, dan target keuntungan perlu dipertimbangkan bersama. Tanpa perhitungan yang jelas, harga bisa terlalu rendah dan usaha berisiko merugi.</p>
             <p>MELBA dibuat sebagai sarana belajar yang membantu konsep tersebut terasa lebih nyata: masukkan angka, lihat rumusnya, dan pahami dampaknya.</p>
           </article>
           <article className="about-story-card about-story-card-blue">
             <span className="about-story-label"><Target size={14} /> TUJUAN PENGEMBANGAN</span>
-            <h3>Membuat matematika bisnis lebih mudah dicoba.</h3>
+            <h3>Membuat matematika bisnis lebih mudah dicoba</h3>
             <ul>
               <li>Mempraktikkan konsep biaya, HPP, BEP, harga, dan keuntungan.</li>
               <li>Memahami hubungan harga, penjualan, biaya, dan laba.</li>
@@ -242,16 +242,16 @@ function Landing() {
           </article>
         </div>
         <div className="about-audience">
-          <div><span className="landing-kicker">UNTUK SIAPA MELBA?</span><h3>Belajar, mengajar, dan mengeksplorasi usaha.</h3></div>
+          <div><span className="landing-kicker">UNTUK SIAPA MELBA?</span><h3>Untuk belajar, mengajar, dan menjalankan usaha</h3></div>
           <div className="audience-tags"><span>Mahasiswa</span><span>Pengajar</span><span>Pelaku UMKM</span><span>Penjual produk</span><span>Pemula analisis data</span></div>
         </div>
       </section>
-      <section className="landing-features" id="features"><div className="section-wrap"><div className="landing-kicker">02 / FITUR PLATFORM</div><div className="landing-section-head"><h2>Perangkat untuk mencoba konsep.</h2><p>Setiap kalkulasi dikirim ke backend. Hasilnya mengikuti data yang dimasukkan, bukan angka contoh yang ditampilkan sebagai hasil nyata.</p></div><div className="feature-grid"><Feature icon={<Database />} title="Studio data CSV" text="Unggah dataset, periksa kolom dan nilai kosong, lalu pilih fitur dan target yang akan dianalisis." /><Feature icon={<TrendingUp />} title="Regression Studio" text="Latih model Huber Regression, bandingkan prediksi dengan data uji, lihat fitur paling berpengaruh, dan unduh model sebagai JSON." /><Feature icon={<Calculator />} title="Kalkulator matematika bisnis" text="Eksplorasi permintaan, penawaran, keseimbangan pasar, biaya, pendapatan, profit, dan elastisitas." /><Feature icon={<BriefcaseBusiness />} title="BEP, HPP & harga jual" text="Rinci biaya tetap dan biaya per unit untuk menghitung titik impas, harga target, proyeksi, dan skenario." /><Feature icon={<Microscope />} title="Analisis marginal & optimasi" text="Pelajari turunan fungsi dan bandingkan kandidat keuntungan pada rentang produksi yang dipilih." /><Feature icon={<BookOpen />} title="Rumus dan pembelajaran" text="Baca definisi, simbol, contoh substitusi, dan penerapan rumus pada konteks bisnis." /><Feature icon={<FlaskConical />} title="Cek perhitungan" text="Bandingkan hasil hitungan aplikasi dengan jawaban yang sudah dihitung terpisah untuk memastikan hasilnya benar." /></div>
+      <section className="landing-features" id="features"><div className="section-wrap"><div className="landing-kicker">FITUR</div><div className="landing-section-head"><h2>Apa saja yang bisa dilakukan</h2><p>Semua hasil dihitung dari angka dan data yang Anda masukkan sendiri.</p></div><div className="feature-grid"><Feature icon={<Database />} title="Studio data CSV" text="Unggah dataset, periksa kolom dan nilai kosong, lalu pilih fitur dan target yang akan dianalisis." /><Feature icon={<TrendingUp />} title="Regression Studio" text="Latih model Huber Regression, bandingkan prediksi dengan data uji, lihat fitur paling berpengaruh, dan unduh model sebagai JSON." /><Feature icon={<Calculator />} title="Kalkulator matematika bisnis" text="Hitung permintaan, penawaran, keseimbangan pasar, biaya, pendapatan, profit, dan elastisitas." /><Feature icon={<BriefcaseBusiness />} title="BEP, HPP & harga jual" text="Rinci biaya tetap dan biaya per unit untuk menghitung titik impas, harga target, proyeksi, dan skenario." /><Feature icon={<Microscope />} title="Analisis marginal & optimasi" text="Pelajari turunan fungsi dan bandingkan kandidat keuntungan pada rentang produksi yang dipilih." /><Feature icon={<BookOpen />} title="Rumus dan pembelajaran" text="Baca definisi, simbol, contoh substitusi, dan penerapan rumus pada konteks bisnis." /><Feature icon={<FlaskConical />} title="Cek perhitungan" text="Bandingkan hasil hitungan aplikasi dengan jawaban yang sudah dihitung terpisah untuk memastikan hasilnya benar." /></div>
         <div className="feature-note"><ShieldCheck size={17} /><p><b>Alat bantu belajar, bukan jaminan usaha.</b> Proyeksi dan simulasi bergantung pada data serta asumsi. Harga pasar tidak dicari atau dipastikan otomatis; gunakan informasi yang Anda ketahui.</p></div>
       </div></section>
       <section className="landing-how section-wrap" id="documentation">
-        <div className="landing-kicker">03 / DOKUMENTASI & PANDUAN</div>
-        <div className="landing-section-head"><h2>Mulai menggunakan MELBA.</h2><p>Pilih alur sesuai kebutuhan. Anda dapat membaca penjelasan ini saat presentasi, lalu membuka Workspace untuk mencoba langsung.</p></div>
+        <div className="landing-kicker">PANDUAN</div>
+        <div className="landing-section-head"><h2>Cara menggunakan MELBA</h2><p>Ikuti empat langkah berikut, lalu buka Workspace untuk mencoba langsung.</p></div>
         <div className="how-steps">{[{n:"01",title:"Pilih tujuan",copy:"Tentukan apakah ingin belajar regresi, rumus, atau menghitung usaha."},{n:"02",title:"Masukkan data",copy:"Unggah CSV untuk regresi atau masukkan biaya dan asumsi usaha."},{n:"03",title:"Periksa hasil",copy:"Baca angka, rumus, grafik, dan parameter yang digunakan."},{n:"04",title:"Uji skenario",copy:"Ubah input untuk memahami bagaimana hasil ikut berubah."},{n:"05",title:"Tafsirkan batasan",copy:"Gunakan hasil sebagai bahan belajar dan pertimbangan."}].map((step) => <div className="how-step" key={step.n}><span>{step.n}</span><b>{step.title}</b><small>{step.copy}</small></div>)}</div>
         <div className="guide-grid">
           <article className="guide-card"><span className="guide-icon"><BriefcaseBusiness size={18} /></span><div><h3>Panduan BEP dan harga jual</h3><p>Isi nama produk, target pasar, biaya tetap per periode, biaya variabel per unit, serta rencana produksi. Kolom biaya yang tidak berlaku boleh dibiarkan kosong atau diisi nol.</p><ol><li>Masukkan harga jual saat ini jika sudah ada.</li><li>Pilih markup, margin, laba per unit, atau target laba total.</li><li>Tambahkan kisaran harga yang Anda ketahui bila ingin membandingkan skenario.</li><li>Tekan Hitung untuk melihat HPP, BEP, proyeksi laba, dan perubahan asumsi.</li></ol><Link to="/app/pricing" className="guide-link">Buka kalkulator BEP <ArrowRight size={14} /></Link></div></article>
@@ -259,8 +259,8 @@ function Landing() {
         </div>
         <div className="docs-links"><span>Rujukan proyek</span><a href="https://github.com/NezzyGremory/MELBA/tree/main/docs" target="_blank" rel="noreferrer"><BookOpen size={15} /> Dokumentasi library MELBA <ExternalLink size={13} /></a><a href="https://colab.research.google.com/github/NezzyGremory/MELBA/blob/main/notebooks/MELBA_demo.ipynb" target="_blank" rel="noreferrer"><Boxes size={15} /> Notebook demo <ExternalLink size={13} /></a></div>
       </section>
-      <section className="landing-contact" id="contact"><div className="section-wrap contact-wrap"><div><div className="landing-kicker">04 / KONTAK & SUMBER</div><h2>Lanjutkan diskusi melalui kanal proyek.</h2><p>Website ini merupakan proyek pembelajaran kelompok. Untuk meninjau kode, dokumentasi teknis, atau demo library, gunakan kanal resmi proyek yang tersedia di bawah ini.</p></div><div className="contact-links"><a href="https://github.com/NezzyGremory/MELBA" target="_blank" rel="noreferrer"><Github size={18} /><span><b>Repositori MELBA</b><small>Kode sumber dan ruang diskusi proyek</small></span><ExternalLink size={14} /></a><a href="https://github.com/NezzyGremory/MELBA/tree/main/docs" target="_blank" rel="noreferrer"><BookOpen size={18} /><span><b>Dokumentasi</b><small>Penjelasan teknis library</small></span><ExternalLink size={14} /></a></div></div><div className="landing-team section-wrap"><div className="landing-team-heading"><span className="landing-kicker">KELOMPOK PENGEMBANG</span><h3>Tim di balik MELBA</h3></div><div className="landing-team-grid">{teamMembers.map((member) => <article className="landing-team-card" key={member.name}><img className="landing-team-photo" src={member.photo} alt={`Foto ${member.name}`} /><div><b>{member.name}</b><strong>{member.role}</strong><p>{member.contribution}</p></div></article>)}</div></div></section>
-      <section className="landing-cta" id="workspace"><div><div className="landing-kicker">05 / COBA LANGSUNG</div><h2>Pelajari konsepnya.<br />Lalu eksplorasi datanya.</h2><p>Mulai dari contoh simulasi, atau gunakan dataset dan asumsi milik Anda sendiri.</p></div><Button onClick={() => navigate("/app")}>Buka Aplikasi MELBA <ArrowUpRight size={16} /></Button></section>
+      <section className="landing-contact" id="contact"><div className="section-wrap contact-wrap"><div><div className="landing-kicker">SUMBER PROYEK</div><h2>Kode dan dokumentasi proyek</h2><p>Website ini dibuat sebagai proyek kelompok. Kode sumber, dokumentasi, dan notebook MELBA bisa dibuka melalui tautan di bawah.</p></div><div className="contact-links"><a href="https://github.com/NezzyGremory/MELBA" target="_blank" rel="noreferrer"><Github size={18} /><span><b>Repositori MELBA</b><small>Kode sumber dan ruang diskusi proyek</small></span><ExternalLink size={14} /></a><a href="https://github.com/NezzyGremory/MELBA/tree/main/docs" target="_blank" rel="noreferrer"><BookOpen size={18} /><span><b>Dokumentasi</b><small>Penjelasan teknis library</small></span><ExternalLink size={14} /></a></div></div><div className="landing-team section-wrap"><div className="landing-team-heading"><span className="landing-kicker">KELOMPOK PENGEMBANG</span><h3>Tim di balik MELBA</h3></div><div className="landing-team-grid">{teamMembers.map((member) => <article className="landing-team-card" key={member.name}><img className="landing-team-photo" src={member.photo} alt={`Foto ${member.name}`} /><div><b>{member.name}</b><strong>{member.role}</strong><p>{member.contribution}</p></div></article>)}</div></div></section>
+      <section className="landing-cta" id="workspace"><div><div className="landing-kicker">COBA LANGSUNG</div><h2>Pelajari rumusnya,<br />lalu coba dengan data Anda.</h2><p>Mulai dari contoh simulasi, atau gunakan dataset dan asumsi milik Anda sendiri.</p></div><Button onClick={() => navigate("/app")}>Buka Aplikasi MELBA <ArrowUpRight size={16} /></Button></section>
       <footer className="landing-footer"><Link to="/" className="brand" aria-label="MELBA — beranda"><img className="brand-logo" src={melbaLogo} alt="Logo MELBA" /></Link><span>Algoritma Berbasis Pembelajaran Matematika Bisnis</span><a href="https://github.com/NezzyGremory/MELBA" target="_blank" rel="noreferrer"><Github size={15} /> Repositori sumber <ExternalLink size={13} /></a></footer>
     </div>
   );
@@ -280,13 +280,13 @@ function Overview() {
   };
   return (
     <div className="page-stack">
-      <PageTitle eyebrow="MELBA WORKSPACE" title="Memahami bisnis melalui matematika." description="Ruang belajar dan eksperimen untuk Machine Learning dan matematika bisnis." />
-      <div className="welcome-panel"><div className="welcome-copy"><h2>Dari pola data<br />ke pemahaman bisnis.</h2><p>Mulai dengan data historis atau coba fungsi ekonomi secara terpisah. Hasil dihitung oleh backend menggunakan library MELBA.</p><Link className="welcome-action" to="/app/regression">Buka Regression Studio <ArrowRight size={15} /></Link></div><div className="welcome-art" aria-hidden="true"><div className="welcome-orbit orbit-a" /><div className="welcome-orbit orbit-b" /><div className="welcome-core"><img className="welcome-logo" src={melbaLogo} alt="" /></div><div className="art-node node-top"><ChartScatter size={18} /></div><div className="art-node node-bottom"><Calculator size={18} /></div></div></div>
+      <PageTitle eyebrow="WORKSPACE" title="Memahami bisnis melalui matematika" description="Tempat belajar analisis data dan matematika bisnis." />
+      <div className="welcome-panel"><div className="welcome-copy"><h2>Dari pola data<br />ke pemahaman bisnis</h2><p>Mulai dengan data historis atau coba fungsi ekonomi secara terpisah. Hasil dihitung oleh backend menggunakan library MELBA.</p><Link className="welcome-action" to="/app/regression">Buka Regression Studio <ArrowRight size={15} /></Link></div><div className="welcome-art" aria-hidden="true"><div className="welcome-orbit orbit-a" /><div className="welcome-orbit orbit-b" /><div className="welcome-core"><img className="welcome-logo" src={melbaLogo} alt="" /></div><div className="art-node node-top"><ChartScatter size={18} /></div><div className="art-node node-bottom"><Calculator size={18} /></div></div></div>
       <div className="section-title-row"><div><h2>Alat analisis utama</h2><p>Pakai Regression Studio jika punya data penjualan atau data historis lain. Pakai Kalkulator Ekonomi jika ingin menghitung langsung dengan rumus bisnis.</p></div></div>
-      <div className="overview-engines"><Link to="/app/regression" className="overview-engine"><span className="overview-engine-icon"><ChartScatter /></span><div><small>MESIN REGRESI</small><h3>Regression Studio</h3><p>Unggah data penjualan dalam CSV, pilih kolom yang ingin dianalisis, lalu lihat hasil prediksi dan faktor yang paling berpengaruh.</p><span className="engine-link">Buka studio <ArrowRight size={14} /></span></div><ArrowUpRight className="engine-corner" size={18} /></Link><Link to="/app/economics" className="overview-engine"><span className="overview-engine-icon icon-electric"><Calculator /></span><div><small>MATEMATIKA BISNIS</small><h3>Kalkulator Ekonomi</h3><p>Hitung fungsi pasar, biaya, pendapatan, turunan, profit, dan elastisitas.</p><span className="engine-link">Buka kalkulator <ArrowRight size={14} /></span></div><ArrowUpRight className="engine-corner" size={18} /></Link></div>
+      <div className="overview-engines"><Link to="/app/regression" className="overview-engine"><span className="overview-engine-icon"><ChartScatter /></span><div><small>ANALISIS DATA</small><h3>Regression Studio</h3><p>Unggah data penjualan dalam CSV, pilih kolom yang ingin dianalisis, lalu lihat hasil prediksi dan faktor yang paling berpengaruh.</p><span className="engine-link">Buka studio <ArrowRight size={14} /></span></div><ArrowUpRight className="engine-corner" size={18} /></Link><Link to="/app/economics" className="overview-engine"><span className="overview-engine-icon icon-electric"><Calculator /></span><div><small>MATEMATIKA BISNIS</small><h3>Kalkulator Ekonomi</h3><p>Hitung fungsi pasar, biaya, pendapatan, turunan, profit, dan elastisitas.</p><span className="engine-link">Buka kalkulator <ArrowRight size={14} /></span></div><ArrowUpRight className="engine-corner" size={18} /></Link></div>
       <div className="section-title-row"><div><h2>Fitur lainnya</h2><p>Pintasan ke halaman lain di aplikasi ini.</p></div></div>
       <div className="quick-grid">{quick.slice(2).map((item) => <Link to={item.to} className="quick-link" key={item.to}><span><item.icon size={17} /></span><div><b>{item.label}</b><small>{quickDescriptions[item.to]}</small></div><ArrowUpRight size={14} /></Link>)}</div>
-      <Card className="empty-activity"><span className="activity-empty-icon"><Activity size={18} /></span><div><b>Belum ada aktivitas tersimpan</b><p>Analisis yang kamu jalankan tidak disimpan sebagai riwayat. Hasil tetap terlihat selama sesi halaman.</p></div></Card>
+      <Card className="empty-activity"><span className="activity-empty-icon"><Activity size={18} /></span><div><b>Belum ada aktivitas tersimpan</b><p>Hasil analisis tidak disimpan sebagai riwayat dan akan hilang jika halaman dimuat ulang.</p></div></Card>
     </div>
   );
 }
@@ -357,7 +357,7 @@ function CsvGuide() {
       <div className="csv-guide-block csv-guide-no">
         <b><X size={14} /> Hindari</b>
         <ul>
-          <li>Angka dengan simbol atau satuan, mis. <code>Rp 10.000</code>, <code>15%</code>, <code>2 pcs</code> — tulis <code>10000</code>, <code>15</code>, <code>2</code>.</li>
+          <li>Angka dengan simbol atau satuan, mis. <code>Rp 10.000</code>, <code>15%</code>, <code>2 pcs</code>. Tulis saja <code>10000</code>, <code>15</code>, <code>2</code>.</li>
           <li>Sel kosong pada kolom yang dipilih.</li>
           <li>Data pribadi: nama pelanggan, NIK, nomor HP, alamat, atau email.</li>
           <li>Data non-usaha atau acak yang tidak punya hubungan logis dengan target.</li>
@@ -502,7 +502,7 @@ function RegressionStudio() {
 
   return (
     <div className="page-stack">
-      <PageTitle eyebrow="MESIN REGRESI" title="Regression Studio" description="Unggah data historis, pilih fitur dan target, lalu evaluasi model MELBA pada data pengujian yang dipisahkan." />
+      <PageTitle eyebrow="ANALISIS DATA" title="Regression Studio" description="Unggah data historis, pilih fitur dan target, lalu evaluasi model MELBA pada data pengujian yang dipisahkan." />
       <div className="studio-grid">
         <div className="studio-left">
           <Card className="upload-card">
@@ -753,7 +753,7 @@ function EconomicCalculator() {
 
   return (
     <div className="page-stack">
-      <PageTitle eyebrow="MESIN MATEMATIKA BISNIS" title="Kalkulator Ekonomi" description="Hitung harga pasar, biaya, keuntungan, dan pengaruh perubahan harga dari angka yang Anda masukkan." />
+      <PageTitle eyebrow="MATEMATIKA BISNIS" title="Kalkulator Ekonomi" description="Hitung harga pasar, biaya, keuntungan, dan pengaruh perubahan harga dari angka yang Anda masukkan." />
       <div className="economics-layout">
         <div className="econ-tabs">{modes.map(({ key, label, icon: Icon }) => <button key={key} className={`econ-tab ${mode === key ? "econ-tab-active" : ""}`} onClick={() => { requestId.current += 1; setBusy(false); setMode(key); setResult(null); setError(""); if (key === "cost" && values.price === "10") update("price", "50000"); if (key !== "cost" && values.price === "50000") update("price", "10"); }}><Icon size={16} /><span>{label}</span><ArrowUpRight size={13} /></button>)}</div>
         <div className="econ-workspace">
@@ -893,7 +893,7 @@ function Formulas() {
   }, []);
   const categories = useMemo(() => ["Semua topik", ...new Set(formulas.map((formula) => formula.category))], [formulas]);
   const visible = category === "Semua topik" ? formulas : formulas.filter((formula) => formula.category === category);
-  return <div className="page-stack"><PageTitle eyebrow="PUSAT RUMUS & PEMBELAJARAN" title="Pelajari matematikanya." description="Penjelasan singkat setiap rumus yang dipakai di aplikasi, lengkap dengan arti simbol dan contoh hitungannya." /><div className="filter-tabs">{categories.map((item) => <button key={item} className={category === item ? "filter-active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>{loading && <Notice>Memuat materi dari API MELBA…</Notice>}{error && <Notice tone="error">{error}</Notice>}<div className="formula-learning-grid">{visible.map((formula) => <Card className="learning-card" key={formula.id}><span className="card-step">{formula.category.toUpperCase()}</span><h2>{formula.name}</h2><p>{formula.definition}</p><div className="math-display"><BlockMath math={formula.formula} /></div><dl className="symbol-table">{formula.symbols.map((symbol) => { const [tex, meaning] = symbol.includes("|") ? symbol.split("|") : [null, symbol]; return <div key={symbol}><dt>{tex ? <InlineMath math={tex} /> : null}</dt><dd>{meaning}</dd></div>; })}</dl><div className="example-block"><small>Contoh</small><p><RichText text={formula.example} /></p></div><div className="application-block"><small>Dipakai di</small><p>{formula.application}</p></div></Card>)}</div><Notice tone="info">Angka pada contoh hanya untuk ilustrasi. Coba masukkan angka Anda sendiri di Kalkulator Ekonomi.</Notice></div>;
+  return <div className="page-stack"><PageTitle eyebrow="MATERI BELAJAR" title="Pelajari matematikanya" description="Penjelasan singkat setiap rumus yang dipakai di aplikasi, lengkap dengan arti simbol dan contoh hitungannya." /><div className="filter-tabs">{categories.map((item) => <button key={item} className={category === item ? "filter-active" : ""} onClick={() => setCategory(item)}>{item}</button>)}</div>{loading && <Notice>Memuat materi dari API MELBA…</Notice>}{error && <Notice tone="error">{error}</Notice>}<div className="formula-learning-grid">{visible.map((formula) => <Card className="learning-card" key={formula.id}><span className="card-step">{formula.category.toUpperCase()}</span><h2>{formula.name}</h2><p>{formula.definition}</p><div className="math-display"><BlockMath math={formula.formula} /></div><dl className="symbol-table">{formula.symbols.map((symbol) => { const [tex, meaning] = symbol.includes("|") ? symbol.split("|") : [null, symbol]; return <div key={symbol}><dt>{tex ? <InlineMath math={tex} /> : null}</dt><dd>{meaning}</dd></div>; })}</dl><div className="example-block"><small>Contoh</small><p><RichText text={formula.example} /></p></div><div className="application-block"><small>Dipakai di</small><p>{formula.application}</p></div></Card>)}</div><Notice tone="info">Angka pada contoh hanya untuk ilustrasi. Coba masukkan angka Anda sendiri di Kalkulator Ekonomi.</Notice></div>;
 }
 
 type TestResult = { name: string; input: ReactNode; expected: ReactNode; actual: ReactNode; pass: boolean; error?: string };
@@ -1387,8 +1387,8 @@ function About() {
         <img className="about-monogram" src={melbaLogo} alt="Logo MELBA" />
         <div>
           <span className="card-step">ALGORITMA BERBASIS PEMBELAJARAN MATEMATIKA BISNIS</span>
-          <h2>Membawa matematika bisnis lebih dekat ke keputusan usaha.</h2>
-          <p>Usaha kecil kerap menentukan harga dari perkiraan, padahal biaya, kapasitas, dan target penjualan perlu dihitung bersama. MELBA menjadi ruang belajar untuk melihat hubungan tersebut melalui rumus yang transparan, input yang dapat diubah, dan hasil yang bisa diperiksa.</p>
+          <h2>Matematika bisnis untuk keputusan usaha sehari-hari</h2>
+          <p>Usaha kecil kerap menentukan harga dari perkiraan, padahal biaya, kapasitas, dan target penjualan perlu dihitung bersama. MELBA menjadi ruang belajar untuk melihat hubungan tersebut dengan rumus yang ditampilkan, angka yang bisa diubah, dan hasil yang bisa dicek.</p>
         </div>
       </Card>
       <div className="about-grid">
@@ -1414,11 +1414,11 @@ function About() {
       </div>
       <Card>
         <div className="card-heading">
-          <div><span className="card-step">MULAI MENJELAJAHI</span><h2>Perangkat pembelajaran MELBA</h2></div>
+          <div><span className="card-step">MULAI</span><h2>Buka fitur MELBA</h2></div>
         </div>
         <div className="quick-grid">
           <Link to="/app/pricing" className="quick-link"><span><BriefcaseBusiness size={17} /></span><b>Hitung BEP & harga jual</b><ArrowUpRight size={14} /></Link>
-          <Link to="/app/economics" className="quick-link"><span><Calculator size={17} /></span><b>Jelajahi fungsi bisnis</b><ArrowUpRight size={14} /></Link>
+          <Link to="/app/economics" className="quick-link"><span><Calculator size={17} /></span><b>Hitung fungsi ekonomi</b><ArrowUpRight size={14} /></Link>
           <Link to="/app/regression" className="quick-link"><span><ChartScatter size={17} /></span><b>Analisis data historis</b><ArrowUpRight size={14} /></Link>
         </div>
       </Card>
@@ -1437,7 +1437,7 @@ function About() {
 }
 
 function NotFound() {
-  return <div className="not-found"><span>404 / HALAMAN TIDAK DITEMUKAN</span><h1>Halaman tidak ditemukan.</h1><Link to="/app">Kembali ke Workspace <ArrowRight size={15} /></Link></div>;
+  return <div className="not-found"><span>404 / HALAMAN TIDAK DITEMUKAN</span><h1>Halaman tidak ditemukan</h1><Link to="/app">Kembali ke Workspace <ArrowRight size={15} /></Link></div>;
 }
 
 export default function App() {
