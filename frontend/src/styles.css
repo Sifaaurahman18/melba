@@ -469,3 +469,27 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Ringkasan: deskripsi pintasan */
+.quick-grid { grid-template-columns: repeat(2, 1fr); }
+.quick-link { align-items: flex-start; padding: 12px; }
+.quick-link > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.quick-link > div small { color: #7a889c; font-size: 12px; font-weight: 400; line-height: 1.45; }
+
+/* Kalkulator ekonomi: fungsi dan rumus tiap fitur */
+.econ-intro { width: 100%; margin: -4px 0 16px; }
+.econ-intro p { margin: 0 0 10px; color: #5b6a80; font-size: 13px; line-height: 1.6; }
+.formula-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.formula-list span { padding: 7px 12px; border: 1px solid #e2eaf5; border-radius: 6px; color: #1b2a43; background: #f6f9fe; font-size: 14px; }
+
+/* Lab pengujian: penjelasan mode */
+.mode-explain { display: grid; gap: 8px; margin: 12px 0; }
+.mode-explain > div { padding: 9px 11px; border: 1px solid #e6ebf2; border-radius: 6px; color: #7a889c; background: #fff; }
+.mode-explain > div.mode-explain-active { border-color: #bdd2f5; color: #45618a; background: #f6f9ff; }
+.mode-explain b { display: block; margin-bottom: 2px; color: #1b2a43; font-size: 13px; }
+.mode-explain p { margin: 0; font-size: 12px; line-height: 1.55; }
+
+@media (max-width: 640px) {
+  .quick-grid { grid-template-columns: 1fr; }
+  .formula-list span { font-size: 13px; padding: 6px 10px; }
+}
