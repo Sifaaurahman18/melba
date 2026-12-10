@@ -479,8 +479,8 @@ a { color: inherit; text-decoration: none; }
 /* Kalkulator ekonomi: fungsi dan rumus tiap fitur */
 .econ-intro { width: 100%; margin: -4px 0 16px; }
 .econ-intro p { margin: 0 0 10px; color: #5b6a80; font-size: 13px; line-height: 1.6; }
-.formula-list { display: flex; flex-wrap: wrap; gap: 8px; }
-.formula-list span { padding: 7px 12px; border: 1px solid #e2eaf5; border-radius: 6px; color: #1b2a43; background: #f6f9fe; font-size: 14px; }
+.formula-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.formula-list > span { padding: 4px 10px; border-radius: 5px; color: #1b2a43; background: #f2f6fc; font-size: 13px; line-height: 1.6; }
 
 /* Lab pengujian: penjelasan mode */
 .mode-explain { display: grid; gap: 8px; margin: 12px 0; }
@@ -491,5 +491,5 @@ a { color: inherit; text-decoration: none; }
 
 @media (max-width: 640px) {
   .quick-grid { grid-template-columns: 1fr; }
-  .formula-list span { font-size: 13px; padding: 6px 10px; }
+  .formula-list > span { font-size: 12px; }
 }
