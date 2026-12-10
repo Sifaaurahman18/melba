@@ -17,7 +17,7 @@ describe("API error messages", () => {
     );
 
     await expect(getFormulas()).rejects.toMatchObject({
-      message: "Data masukan tidak valid pada: quantity. Periksa kembali nilai yang dimasukkan.",
+      message: "Data masukan tidak valid pada: kuantitas. Periksa kembali nilai yang dimasukkan.",
       status: 422,
     });
   });

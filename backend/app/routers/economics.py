@@ -141,7 +141,7 @@ def marginal(request: MarginalRequest) -> dict:
         "marginal_name": name,
         "interpretation": f"{name} pada Q={request.quantity:g} adalah {_float(marginal_value):g} per unit tambahan.",
         "price_note": (
-            "Harga dipertahankan tetap untuk RevenueFunction; fungsi polinomial ini memodelkan TR sebagai fungsi Q."
+            "Fungsi pendapatan di sini sudah ditulis terhadap jumlah produksi (Q), jadi tidak memerlukan harga terpisah."
             if request.function == "revenue"
             else None
         ),

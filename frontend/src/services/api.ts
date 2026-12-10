@@ -149,6 +149,13 @@ export class ApiError extends Error {
   }
 }
 
+const detailTranslations: Record<string, string> = {
+  "Demand quantity must be greater than zero to calculate price elasticity.":
+    "Kuantitas permintaan harus lebih besar dari nol untuk menghitung elastisitas harga.",
+  "maximum_quantity must be at least minimum_quantity.":
+    "Produksi maksimum harus sama dengan atau lebih besar dari produksi minimum.",
+};
+
 function apiErrorMessage(body: unknown, status: number): string {
   const detail =
     typeof body === "object" && body !== null && "detail" in body
@@ -163,7 +170,10 @@ function apiErrorMessage(body: unknown, status: number): string {
           : [],
       )
       .find((message) => message.startsWith("Value error, "));
-    if (customMessage) return customMessage.replace("Value error, ", "");
+    if (customMessage) {
+      const message = customMessage.replace("Value error, ", "");
+      return detailTranslations[message] ?? message;
+    }
     const fields = [
       ...new Set(
         detail.flatMap((item) => {
@@ -183,11 +193,11 @@ function apiErrorMessage(body: unknown, status: number): string {
       fixed_rent: "biaya sewa",
       fixed_labor: "gaji tetap",
       fixed_utilities: "biaya utilitas",
-      fixed_equipment: "peralatan dan penyusutan",
+      fixed_equipment: "penyusutan peralatan",
       fixed_other: "biaya tetap lainnya",
       variable_materials: "bahan baku per unit",
       variable_production: "biaya produksi per unit",
-      variable_labor: "tenaga kerja per unit",
+      variable_labor: "upah borongan per unit",
       variable_packaging: "kemasan per unit",
       variable_shipping: "pengiriman per unit",
       variable_other: "biaya variabel lainnya",
@@ -203,6 +213,17 @@ function apiErrorMessage(body: unknown, status: number): string {
       competitor_price: "harga pesaing",
       scenario_variable_cost_increase_percent: "perubahan biaya variabel",
       scenario_selling_price_change_percent: "perubahan harga jual",
+      a: "intersep permintaan (a)",
+      b: "koefisien permintaan (b)",
+      c: "intersep penawaran (c)",
+      d: "koefisien penawaran (d)",
+      price: "harga",
+      fixed_cost: "biaya tetap",
+      variable_cost: "biaya variabel per unit",
+      quantity: "kuantitas",
+      coefficients: "koefisien polinomial",
+      minimum_quantity: "produksi minimum",
+      maximum_quantity: "produksi maksimum",
     };
     const fieldContext = fields.length
       ? ` pada: ${fields.map((field) => fieldLabels[field] ?? field).join(", ")}`
@@ -210,13 +231,7 @@ function apiErrorMessage(body: unknown, status: number): string {
     return `Data masukan tidak valid${fieldContext}. Periksa kembali nilai yang dimasukkan.`;
   }
   if (typeof detail === "string") {
-    const translations: Record<string, string> = {
-      "Demand quantity must be greater than zero to calculate price elasticity.":
-        "Kuantitas permintaan harus lebih besar dari nol untuk menghitung elastisitas harga.",
-      "maximum_quantity must be at least minimum_quantity.":
-        "Kuantitas maksimum harus sama dengan atau lebih besar dari kuantitas minimum.",
-    };
-    return translations[detail] ?? detail;
+    return detailTranslations[detail] ?? detail;
   }
   return `Permintaan gagal (${status}).`;
 }

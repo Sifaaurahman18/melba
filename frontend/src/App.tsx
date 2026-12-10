@@ -789,7 +789,9 @@ function parseCoefficients(value: string) {
 }
 
 function texNumber(value: number) {
-  return `\\text{${value.toLocaleString("id-ID", { maximumFractionDigits: 4 })}}`;
+  const clean = Object.is(value, -0) ? 0 : value;
+  const text = Math.abs(clean).toLocaleString("id-ID", { maximumFractionDigits: 4 });
+  return clean < 0 ? `-\\text{${text}}` : `\\text{${text}}`;
 }
 
 function texPolynomial(coefficients: number[]) {
@@ -827,13 +829,13 @@ function EconomicsResult({ mode, result }: { mode: EconMode; result: ResultMap }
     if (mode === "marginal") return series("quantities").map((value, index) => ({ x: value, function: series("function")[index], marginal: series("marginal")[index] }));
     return [];
   }, [curve, mode]);
-  const amount = (key: string) => typeof result[key] === "number" ? Number(result[key]).toLocaleString("id-ID", { maximumFractionDigits: 3 }) : "—";
-  const tex = (key: string) => `\\text{${amount(key)}}`;
+  const amount = (key: string) => typeof result[key] === "number" ? (Object.is(Number(result[key]), -0) ? 0 : Number(result[key])).toLocaleString("id-ID", { maximumFractionDigits: 3 }) : "—";
+  const tex = (key: string) => typeof result[key] === "number" ? texNumber(Number(result[key])) : "\\text{—}";
   const rp = (key: string) => `\\text{Rp ${amount(key)}}`;
   if (mode === "demand") {
     const equilibrium = result.equilibrium as { price: number; quantity: number } | null;
     const equilibriumStatus = String(result.equilibrium_status);
-    return <><div className="econ-number-grid"><ResultStat label="Kuantitas permintaan" value={amount("quantity_demanded")} /><ResultStat label="Kuantitas penawaran" value={amount("quantity_supplied")} /><ResultStat label="Keseimbangan pasar" value={equilibrium ? `P ${equilibrium.price.toFixed(2)} · Q ${equilibrium.quantity.toFixed(2)}` : equilibriumStatusLabels[equilibriumStatus] ?? equilibriumStatus} /></div><div className="result-formula-block"><small>PADA HARGA PASAR</small><FormulaLine math={`Q_d = ${tex("quantity_demanded")}`} /><FormulaLine math={`Q_s = ${tex("quantity_supplied")}`} />{equilibrium && <><small>TITIK KESEIMBANGAN</small><FormulaLine math={`P^{*} = ${texNumber(equilibrium.price)}`} /><FormulaLine math={`Q^{*} = ${texNumber(equilibrium.quantity)}`} /></>}</div><div className="chart-container econ-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={chartData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="x" type="number" domain={["auto", "auto"]} tick={{ fontSize: 10 }} label={{ value: "Harga (P)", position: "insideBottom", offset: -3, fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} label={{ value: "Kuantitas", angle: -90, position: "insideLeft", fontSize: 10 }} /><Tooltip /><Legend /><Line dataKey="demand" name="Permintaan · Qd" stroke="#2563eb" dot={false} strokeWidth={2} /><Line dataKey="supply" name="Penawaran · Qs" stroke="#06b6d4" dot={false} strokeWidth={2} /></LineChart></ResponsiveContainer></div><ChartGuide points={[
+    return <><div className="econ-number-grid"><ResultStat label="Kuantitas permintaan" value={amount("quantity_demanded")} /><ResultStat label="Kuantitas penawaran" value={amount("quantity_supplied")} /><ResultStat label="Keseimbangan pasar" value={equilibrium ? `P ${formatNumber(equilibrium.price, 2)} · Q ${formatNumber(equilibrium.quantity, 2)}` : equilibriumStatusLabels[equilibriumStatus] ?? equilibriumStatus} /></div><div className="result-formula-block"><small>PADA HARGA PASAR</small><FormulaLine math={`Q_d = ${tex("quantity_demanded")}`} /><FormulaLine math={`Q_s = ${tex("quantity_supplied")}`} />{equilibrium && <><small>TITIK KESEIMBANGAN</small><FormulaLine math={`P^{*} = ${texNumber(equilibrium.price)}`} /><FormulaLine math={`Q^{*} = ${texNumber(equilibrium.quantity)}`} /></>}</div><div className="chart-container econ-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={chartData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="x" type="number" domain={["auto", "auto"]} tick={{ fontSize: 10 }} label={{ value: "Harga (P)", position: "insideBottom", offset: -3, fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} label={{ value: "Kuantitas", angle: -90, position: "insideLeft", fontSize: 10 }} /><Tooltip /><Legend /><Line dataKey="demand" name="Permintaan · Qd" stroke="#2563eb" dot={false} strokeWidth={2} /><Line dataKey="supply" name="Penawaran · Qs" stroke="#06b6d4" dot={false} strokeWidth={2} /></LineChart></ResponsiveContainer></div><ChartGuide points={[
       "Garis biru (permintaan): semakin mahal harganya, semakin sedikit barang yang ingin dibeli konsumen.",
       "Garis toska (penawaran): semakin mahal harganya, semakin banyak barang yang ingin dijual produsen.",
       equilibrium ? `Kedua garis bertemu di harga ${formatNumber(equilibrium.price, 2)} dengan jumlah ${formatNumber(equilibrium.quantity, 2)}. Pada titik ini jumlah yang dibeli sama dengan yang dijual (keseimbangan pasar).` : "Kedua garis tidak bertemu pada harga positif, jadi tidak ada keseimbangan pasar yang wajar.",
@@ -862,7 +864,7 @@ function EconomicsResult({ mode, result }: { mode: EconMode; result: ResultMap }
   if (mode === "optimization") {
     const points = result.optimal_quantities as number[];
     const optimum = points[0] ?? 0;
-    return <><div className="econ-hero-result"><small>NILAI TERBAIK DALAM BATAS</small><b>Q* = {optimum.toFixed(3)}</b><span>Profit maksimum · Rp {amount("maximum_profit")}</span></div><div className="result-formula-block"><small>BATAS PRODUKSI</small><FormulaLine math={`${texNumber((result.bounds as number[])[0])} \\le Q \\le ${texNumber((result.bounds as number[])[1])}`} /><small>TITIK STASIONER</small>{(result.critical_points as { quantity: number; profit: number; classification: string }[]).length ? (result.critical_points as { quantity: number; profit: number; classification: string }[]).map((point) => <div className="formula-row" key={point.quantity}><FormulaLine math={`Q = ${texNumber(point.quantity)}, \\; \\pi = ${texNumber(point.profit)}`} /><span>{pointClassificationLabels[point.classification] ?? point.classification.replaceAll("_", " ")}</span></div>) : <p>Tidak ada titik stasioner pada interval; hasil dibandingkan dengan batasnya.</p>}<div className="interpretation-box">Kedua titik batas interval dan setiap titik stasioner pada domain dibandingkan oleh optimize_profit.</div></div><div className="chart-container econ-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={chartData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="x" type="number" tick={{ fontSize: 10 }} label={{ value: "Kuantitas (Q)", position: "insideBottom", offset: -3, fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} /><Tooltip /><ReferenceLine x={optimum} stroke="#06b6d4" strokeDasharray="4 4" label="Q*" /><Line dataKey="profit" name="Profit π(Q)" stroke="#2563eb" dot={false} strokeWidth={2} /></LineChart></ResponsiveContainer></div><ChartGuide points={[
+    return <><div className="econ-hero-result"><small>NILAI TERBAIK DALAM BATAS</small><b>Q* = {formatNumber(optimum, 3)}</b><span>Profit maksimum · Rp {amount("maximum_profit")}</span></div><div className="result-formula-block"><small>BATAS PRODUKSI</small><FormulaLine math={`${texNumber((result.bounds as number[])[0])} \\le Q \\le ${texNumber((result.bounds as number[])[1])}`} /><small>TITIK STASIONER</small>{(result.critical_points as { quantity: number; profit: number; classification: string }[]).length ? (result.critical_points as { quantity: number; profit: number; classification: string }[]).map((point) => <div className="formula-row" key={point.quantity}><FormulaLine math={`Q = ${texNumber(point.quantity)}, \\; \\pi = ${texNumber(point.profit)}`} /><span>{pointClassificationLabels[point.classification] ?? point.classification.replaceAll("_", " ")}</span></div>) : <p>Tidak ada titik stasioner pada interval; hasil dibandingkan dengan batasnya.</p>}<div className="interpretation-box">Kedua titik batas interval dan setiap titik stasioner pada domain dibandingkan oleh optimize_profit.</div></div><div className="chart-container econ-chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={chartData}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="x" type="number" tick={{ fontSize: 10 }} label={{ value: "Kuantitas (Q)", position: "insideBottom", offset: -3, fontSize: 10 }} /><YAxis tick={{ fontSize: 10 }} /><Tooltip /><ReferenceLine x={optimum} stroke="#06b6d4" strokeDasharray="4 4" label="Q*" /><Line dataKey="profit" name="Profit π(Q)" stroke="#2563eb" dot={false} strokeWidth={2} /></LineChart></ResponsiveContainer></div><ChartGuide points={[
       "Garis biru menunjukkan profit pada setiap jumlah produksi di dalam batas yang Anda tentukan.",
       `Garis putus-putus Q* menandai jumlah produksi terbaik, yaitu ${formatNumber(optimum, 2)} unit, dengan profit Rp ${amount("maximum_profit")}.`,
       "Produksi lebih sedikit atau lebih banyak dari Q* menghasilkan profit yang lebih kecil.",
@@ -917,31 +919,31 @@ function TestingLab() {
     const expectedProfit = expectedRevenue - expectedCost;
     const m = (tex: string) => <InlineMath math={tex} />;
     const n = (value: number, digits = 2) => texNumber(Number(value.toFixed(digits)));
-    const costInput = m(`FC = ${texRupiah(fixedCost)},\; v = ${texRupiah(variableCost)},\; P = ${texRupiah(price)},\; Q = ${texNumber(quantity)}`);
-    const costExpected = m(`TC = ${texRupiah(expectedCost)},\; TR = ${texRupiah(expectedRevenue)},\; \\pi = ${texRupiah(expectedProfit)}`);
+    const costInput = m(`FC = ${texRupiah(fixedCost)},\\; v = ${texRupiah(variableCost)},\\; P = ${texRupiah(price)},\\; Q = ${texNumber(quantity)}`);
+    const costExpected = m(`TC = ${texRupiah(expectedCost)},\\; TR = ${texRupiah(expectedRevenue)},\\; \\pi = ${texRupiah(expectedProfit)}`);
     const csv = "budget,sales\n0,10\n10,20\n20,30\n30,40\n40,50\n50,60\n60,70\n70,80\n80,90\n90,100\n";
     const cases: { name: string; input: ReactNode; expected: ReactNode; run: () => Promise<Omit<TestResult, "name" | "input" | "expected">> }[] = [
       { name: "Biaya, pendapatan & profit", input: costInput, expected: costExpected, run: async () => {
         const actual = await postEconomics<Record<string, number>>("cost-revenue-profit", costPayload);
-        return { actual: m(`TC = ${texRupiah(actual.total_cost)},\; TR = ${texRupiah(actual.total_revenue)},\; \\pi = ${texRupiah(actual.profit)}`), pass: actual.total_cost === expectedCost && actual.total_revenue === expectedRevenue && actual.profit === expectedProfit };
+        return { actual: m(`TC = ${texRupiah(actual.total_cost)},\\; TR = ${texRupiah(actual.total_revenue)},\\; \\pi = ${texRupiah(actual.profit)}`), pass: actual.total_cost === expectedCost && actual.total_revenue === expectedRevenue && actual.profit === expectedProfit };
       } },
-      { name: "Keseimbangan pasar", input: m("Q_d = 100 - 2P,\; Q_s = 20 + 3P"), expected: m("P^{*} = 16,\; Q^{*} = 68"), run: async () => {
+      { name: "Keseimbangan pasar", input: m("Q_d = 100 - 2P,\\; Q_s = 20 + 3P"), expected: m("P^{*} = 16,\\; Q^{*} = 68"), run: async () => {
         const actual = await postEconomics<{ equilibrium: { price: number; quantity: number } }>("demand-supply", { a: 100, b: 2, c: 20, d: 3, price: 10 });
-        return { actual: m(`P^{*} = ${n(actual.equilibrium.price)},\; Q^{*} = ${n(actual.equilibrium.quantity)}`), pass: Math.abs(actual.equilibrium.price - 16) < 1e-8 && Math.abs(actual.equilibrium.quantity - 68) < 1e-8 };
+        return { actual: m(`P^{*} = ${n(actual.equilibrium.price)},\\; Q^{*} = ${n(actual.equilibrium.quantity)}`), pass: Math.abs(actual.equilibrium.price - 16) < 1e-8 && Math.abs(actual.equilibrium.quantity - 68) < 1e-8 };
       } },
-      { name: "Elastisitas harga", input: m("Q_d = 100 - 5P,\; P = 10"), expected: <>{m("E_d = -1")} (uniter)</>, run: async () => {
+      { name: "Elastisitas harga", input: m("Q_d = 100 - 5P,\\; P = 10"), expected: <>{m("E_d = -1")} (uniter)</>, run: async () => {
         const actual = await postEconomics<{ elasticity: number; category: string }>("elasticity", { a: 100, b: 5, price: 10 });
         return { actual: <>{m(`E_d = ${n(actual.elasticity)}`)} ({(elasticityCategoryLabels[actual.category] ?? actual.category).replace(/^elastisitas\s+/i, "").toLowerCase()})</>, pass: Math.abs(actual.elasticity + 1) < 1e-8 && actual.category === "unitary elastic" };
       } },
-      { name: "Biaya marginal", input: m("TC = 100 + 10Q + 2Q^{2},\; Q = 5"), expected: m("MC = 30"), run: async () => {
+      { name: "Biaya marginal", input: m("TC = 100 + 10Q + 2Q^{2},\\; Q = 5"), expected: m("MC = 30"), run: async () => {
         const actual = await postEconomics<{ derivative_at_quantity: number }>("marginal", { function: "cost", coefficients: [100, 10, 2], quantity: 5 });
         return { actual: m(`MC = ${n(actual.derivative_at_quantity)}`), pass: Math.abs(actual.derivative_at_quantity - 30) < 1e-8 };
       } },
-      { name: "Optimasi profit", input: m("\\pi(Q) = -100 + 40Q - 3Q^{2},\; 0 \\le Q \\le 20"), expected: m(`Q^{*} = ${n(40 / 6)},\; \\pi^{*} = ${n(100 / 3)}`), run: async () => {
+      { name: "Optimasi profit", input: m("\\pi(Q) = -100 + 40Q - 3Q^{2},\\; 0 \\le Q \\le 20"), expected: m(`Q^{*} = ${n(40 / 6)},\\; \\pi^{*} = ${n(100 / 3)}`), run: async () => {
         const actual = await postEconomics<{ optimal_quantities: number[]; maximum_profit: number }>("optimization", { coefficients: [-100, 40, -3], minimum_quantity: 0, maximum_quantity: 20 });
-        return { actual: m(`Q^{*} = ${n(actual.optimal_quantities[0])},\; \\pi^{*} = ${n(actual.maximum_profit)}`), pass: Math.abs(actual.optimal_quantities[0] - 40 / 6) < 1e-5 && Math.abs(actual.maximum_profit - 100 / 3) < 1e-5 };
+        return { actual: m(`Q^{*} = ${n(actual.optimal_quantities[0])},\\; \\pi^{*} = ${n(actual.maximum_profit)}`), pass: Math.abs(actual.optimal_quantities[0] - 40 / 6) < 1e-5 && Math.abs(actual.maximum_profit - 100 / 3) < 1e-5 };
       } },
-      { name: "Input tidak valid ditolak", input: <>{m("Q_d = 100 - 5P,\; P = 20")}, sehingga {m("Q = 0")}</>, expected: <>Ditolak, karena elastisitas tidak bisa dihitung saat {m("Q = 0")}</>, run: async () => {
+      { name: "Input tidak valid ditolak", input: <>{m("Q_d = 100 - 5P,\\; P = 20")}, sehingga {m("Q = 0")}</>, expected: <>Ditolak, karena elastisitas tidak bisa dihitung saat {m("Q = 0")}</>, run: async () => {
         try {
           await postEconomics("elasticity", { a: 100, b: 5, price: 20 });
           return { actual: "Diterima, padahal seharusnya ditolak", pass: false };
@@ -953,7 +955,7 @@ function TestingLab() {
       { name: "Prediksi regresi", input: "10 data contoh: 8 untuk belajar, 2 untuk diuji", expected: "Model menghasilkan prediksi dan nilai MAE, MSE, RMSE, R²", run: async () => {
         const actual = await analyzeCsv(new File([csv], "testing-demo-synthetic.csv", { type: "text/csv" }), { x_columns: '["budget"]', y_column: "sales", train_ratio: "0.8", epochs: "300", quadratic_terms: "false" });
         const pass = actual.dataset.testing_rows === 2 && ["mae", "mse", "rmse", "r2"].every((key) => Number.isFinite(actual.metrics[key as keyof typeof actual.metrics]));
-        return { actual: <>{actual.dataset.training_rows} data belajar, {actual.dataset.testing_rows} data uji · {m(`MAE = ${n(actual.metrics.mae, 3)},\; R^{2} = ${n(actual.metrics.r2, 3)}`)}</>, pass };
+        return { actual: <>{actual.dataset.training_rows} data belajar, {actual.dataset.testing_rows} data uji · {m(`MAE = ${n(actual.metrics.mae, 3)},\\; R^{2} = ${n(actual.metrics.r2, 3)}`)}</>, pass };
       } },
       { name: "Model tersimpan bisa dipakai ulang", input: "Model disimpan sebagai file JSON, lalu dipakai lagi untuk memprediksi", expected: "Hasil prediksi sama dengan sebelum disimpan", run: async () => {
         const trained = await analyzeCsv(new File([csv], "testing-model-json.csv", { type: "text/csv" }), { x_columns: '["budget"]', y_column: "sales", epochs: "300", solver: "adam" });
