@@ -498,3 +498,10 @@ a { color: inherit; text-decoration: none; }
 .formula-line { display: block; width: fit-content; max-width: 100%; margin: 6px 0; padding: 4px 10px; overflow-x: auto; border-radius: 5px; color: #1b2a43; background: #f2f6fc; font-size: 13px; line-height: 1.7; }
 .formula-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .formula-row > span { color: #647b9c; font-size: 12px; }
+
+/* Panduan membaca grafik */
+.chart-guide { margin-top: 12px; padding: 10px 12px; border-radius: 6px; background: #f6f9fe; }
+.chart-guide > b { display: block; margin-bottom: 4px; color: #1b2a43; font-size: 12px; }
+.chart-guide ul { margin: 0; padding-left: 18px; }
+.chart-guide li { margin: 3px 0; color: #5b6a80; font-size: 12px; line-height: 1.55; }
+.econ-chart + .chart-guide { margin-top: 4px; }
