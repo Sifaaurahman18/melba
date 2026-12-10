@@ -7,7 +7,7 @@ import {
   ArrowUpRight,
   BookOpen,
   Boxes,
-  BrainCircuit,
+  ChartScatter,
   BriefcaseBusiness,
   Check,
   ChevronDown,
@@ -83,7 +83,7 @@ const MELBA_VERSION = "0.3.0";
 
 const navItems = [
   { to: "/app", label: "Ringkasan", icon: Home, end: true },
-  { to: "/app/regression", label: "Regression Studio", icon: BrainCircuit },
+  { to: "/app/regression", label: "Regression Studio", icon: ChartScatter },
   { to: "/app/economics", label: "Kalkulator Ekonomi", icon: Calculator },
   { to: "/app/pricing", label: "BEP & Harga Jual", icon: BriefcaseBusiness },
   { to: "/app/formulas", label: "Rumus & Pembelajaran", icon: BookOpen },
@@ -205,7 +205,7 @@ function Landing() {
             <div className="mock-window">
               <div className="mock-header"><div className="mock-brand"><img className="mock-logo" src={melbaLogo} alt="Logo MELBA" /><small>/ workspace</small></div><span className="mock-state"><i /> Demo lokal</span></div>
               <div className="mock-body">
-                <aside className="mock-side"><span className="mock-side-active"><Layers3 size={13} /> Ringkasan</span><span><BrainCircuit size={13} /> Regresi</span><span><Calculator size={13} /> Ekonomi</span><span><BookOpen size={13} /> Pembelajaran</span></aside>
+                <aside className="mock-side"><span className="mock-side-active"><Layers3 size={13} /> Ringkasan</span><span><ChartScatter size={13} /> Regresi</span><span><Calculator size={13} /> Ekonomi</span><span><BookOpen size={13} /> Pembelajaran</span></aside>
                 <div className="mock-dashboard">
                   <div className="mock-welcome"><div><small>IKHTISAR WORKSPACE</small><h3>Memahami bisnis melalui matematika.</h3></div><span><Activity size={13} /> Terhubung ke MELBA</span></div>
                   <div className="mock-stat-grid"><div><small>MESIN MODEL</small><b>Regresi</b><span>Huber · L2</span></div><div><small>PERANGKAT EKONOMI</small><b>Library API</b><span>Didukung MELBA</span></div></div>
@@ -214,7 +214,7 @@ function Landing() {
                 </div>
               </div>
             </div>
-            <div className="hero-float float-left"><span className="float-icon"><BrainCircuit size={16} /></span><div><b>Mesin Regresi</b><small>Huber Regression</small></div></div>
+            <div className="hero-float float-left"><span className="float-icon"><ChartScatter size={16} /></span><div><b>Mesin Regresi</b><small>Huber Regression</small></div></div>
             <div className="hero-float float-right"><span className="float-icon float-cyan"><Calculator size={16} /></span><div><b>Matematika Bisnis</b><small>Rumus yang dihitung</small></div></div>
           </div>
         </div>
@@ -255,7 +255,7 @@ function Landing() {
         <div className="how-steps">{[{n:"01",title:"Pilih tujuan",copy:"Tentukan apakah ingin belajar regresi, rumus, atau menghitung usaha."},{n:"02",title:"Masukkan data",copy:"Unggah CSV untuk regresi atau masukkan biaya dan asumsi usaha."},{n:"03",title:"Periksa hasil",copy:"Baca angka, rumus, grafik, dan parameter yang digunakan."},{n:"04",title:"Uji skenario",copy:"Ubah input untuk memahami bagaimana hasil ikut berubah."},{n:"05",title:"Tafsirkan batasan",copy:"Gunakan hasil sebagai bahan belajar dan pertimbangan."}].map((step) => <div className="how-step" key={step.n}><span>{step.n}</span><b>{step.title}</b><small>{step.copy}</small></div>)}</div>
         <div className="guide-grid">
           <article className="guide-card"><span className="guide-icon"><BriefcaseBusiness size={18} /></span><div><h3>Panduan BEP dan harga jual</h3><p>Isi nama produk, target pasar, biaya tetap per periode, biaya variabel per unit, serta rencana produksi. Kolom biaya yang tidak berlaku boleh dibiarkan kosong atau diisi nol.</p><ol><li>Masukkan harga jual saat ini jika sudah ada.</li><li>Pilih markup, margin, laba per unit, atau target laba total.</li><li>Tambahkan kisaran harga yang Anda ketahui bila ingin membandingkan skenario.</li><li>Tekan Hitung untuk melihat HPP, BEP, proyeksi laba, dan perubahan asumsi.</li></ol><Link to="/app/pricing" className="guide-link">Buka kalkulator BEP <ArrowRight size={14} /></Link></div></article>
-          <article className="guide-card"><span className="guide-icon guide-icon-cyan"><BrainCircuit size={18} /></span><div><h3>Panduan analisis regresi</h3><p>Siapkan file CSV dengan kolom numerik dan baris data yang cukup. Pilih fitur masukan dan kolom target; aplikasi membagi data latih dan data uji untuk evaluasi.</p><ol><li>Unggah file dan periksa pratinjau serta nilai kosong.</li><li>Pilih fitur, target, dan pengaturan pelatihan.</li><li>Latih model, lalu telaah metrik dan plot residu.</li><li>Coba prediksi baru dengan model yang aktif pada sesi tersebut.</li></ol><Link to="/app/regression" className="guide-link">Buka Regression Studio <ArrowRight size={14} /></Link></div></article>
+          <article className="guide-card"><span className="guide-icon guide-icon-cyan"><ChartScatter size={18} /></span><div><h3>Panduan analisis regresi</h3><p>Siapkan file CSV dengan kolom numerik dan baris data yang cukup. Pilih fitur masukan dan kolom target; aplikasi membagi data latih dan data uji untuk evaluasi.</p><ol><li>Unggah file dan periksa pratinjau serta nilai kosong.</li><li>Pilih fitur, target, dan pengaturan pelatihan.</li><li>Latih model, lalu telaah metrik dan plot residu.</li><li>Coba prediksi baru dengan model yang aktif pada sesi tersebut.</li></ol><Link to="/app/regression" className="guide-link">Buka Regression Studio <ArrowRight size={14} /></Link></div></article>
         </div>
         <div className="docs-links"><span>Rujukan proyek</span><a href="https://github.com/NezzyGremory/MELBA/tree/main/docs" target="_blank" rel="noreferrer"><BookOpen size={15} /> Dokumentasi library MELBA <ExternalLink size={13} /></a><a href="https://colab.research.google.com/github/NezzyGremory/MELBA/blob/main/notebooks/MELBA_demo.ipynb" target="_blank" rel="noreferrer"><Boxes size={15} /> Notebook demo <ExternalLink size={13} /></a></div>
       </section>
@@ -281,9 +281,9 @@ function Overview() {
   return (
     <div className="page-stack">
       <PageTitle eyebrow="MELBA WORKSPACE" title="Memahami bisnis melalui matematika." description="Ruang belajar dan eksperimen untuk Machine Learning dan matematika bisnis." />
-      <div className="welcome-panel"><div className="welcome-copy"><h2>Dari pola data<br />ke pemahaman bisnis.</h2><p>Mulai dengan data historis atau coba fungsi ekonomi secara terpisah. Hasil dihitung oleh backend menggunakan library MELBA.</p><Link className="welcome-action" to="/app/regression">Buka Regression Studio <ArrowRight size={15} /></Link></div><div className="welcome-art" aria-hidden="true"><div className="welcome-orbit orbit-a" /><div className="welcome-orbit orbit-b" /><div className="welcome-core"><img className="welcome-logo" src={melbaLogo} alt="" /></div><div className="art-node node-top"><BrainCircuit size={18} /></div><div className="art-node node-bottom"><Calculator size={18} /></div></div></div>
+      <div className="welcome-panel"><div className="welcome-copy"><h2>Dari pola data<br />ke pemahaman bisnis.</h2><p>Mulai dengan data historis atau coba fungsi ekonomi secara terpisah. Hasil dihitung oleh backend menggunakan library MELBA.</p><Link className="welcome-action" to="/app/regression">Buka Regression Studio <ArrowRight size={15} /></Link></div><div className="welcome-art" aria-hidden="true"><div className="welcome-orbit orbit-a" /><div className="welcome-orbit orbit-b" /><div className="welcome-core"><img className="welcome-logo" src={melbaLogo} alt="" /></div><div className="art-node node-top"><ChartScatter size={18} /></div><div className="art-node node-bottom"><Calculator size={18} /></div></div></div>
       <div className="section-title-row"><div><h2>Alat analisis utama</h2><p>Pakai Regression Studio jika punya data penjualan atau data historis lain. Pakai Kalkulator Ekonomi jika ingin menghitung langsung dengan rumus bisnis.</p></div></div>
-      <div className="overview-engines"><Link to="/app/regression" className="overview-engine"><span className="overview-engine-icon"><BrainCircuit /></span><div><small>MESIN REGRESI</small><h3>Regression Studio</h3><p>Unggah CSV, tentukan fitur, latih model, dan lihat metrik dari data pengujian.</p><span className="engine-link">Buka studio <ArrowRight size={14} /></span></div><ArrowUpRight className="engine-corner" size={18} /></Link><Link to="/app/economics" className="overview-engine"><span className="overview-engine-icon icon-electric"><Calculator /></span><div><small>MATEMATIKA BISNIS</small><h3>Kalkulator Ekonomi</h3><p>Hitung fungsi pasar, biaya, pendapatan, turunan, profit, dan elastisitas.</p><span className="engine-link">Buka kalkulator <ArrowRight size={14} /></span></div><ArrowUpRight className="engine-corner" size={18} /></Link></div>
+      <div className="overview-engines"><Link to="/app/regression" className="overview-engine"><span className="overview-engine-icon"><ChartScatter /></span><div><small>MESIN REGRESI</small><h3>Regression Studio</h3><p>Unggah CSV, tentukan fitur, latih model, dan lihat metrik dari data pengujian.</p><span className="engine-link">Buka studio <ArrowRight size={14} /></span></div><ArrowUpRight className="engine-corner" size={18} /></Link><Link to="/app/economics" className="overview-engine"><span className="overview-engine-icon icon-electric"><Calculator /></span><div><small>MATEMATIKA BISNIS</small><h3>Kalkulator Ekonomi</h3><p>Hitung fungsi pasar, biaya, pendapatan, turunan, profit, dan elastisitas.</p><span className="engine-link">Buka kalkulator <ArrowRight size={14} /></span></div><ArrowUpRight className="engine-corner" size={18} /></Link></div>
       <div className="section-title-row"><div><h2>Fitur lainnya</h2><p>Pintasan ke halaman lain di aplikasi ini.</p></div></div>
       <div className="quick-grid">{quick.slice(2).map((item) => <Link to={item.to} className="quick-link" key={item.to}><span><item.icon size={17} /></span><div><b>{item.label}</b><small>{quickDescriptions[item.to]}</small></div><ArrowUpRight size={14} /></Link>)}</div>
       <Card className="empty-activity"><span className="activity-empty-icon"><Activity size={18} /></span><div><b>Belum ada aktivitas tersimpan</b><p>Analisis yang kamu jalankan tidak disimpan sebagai riwayat. Hasil tetap terlihat selama sesi halaman.</p></div></Card>
@@ -502,7 +502,7 @@ function RegressionStudio() {
 
   return (
     <div className="page-stack">
-      <PageTitle eyebrow="MESIN REGRESI" title="Regression Studio" description="Unggah data historis, pilih fitur dan target, lalu evaluasi model MELBA pada data pengujian yang dipisahkan." action={<span className="version-chip"><BrainCircuit size={14} /> MELBA · {MELBA_VERSION}</span>} />
+      <PageTitle eyebrow="MESIN REGRESI" title="Regression Studio" description="Unggah data historis, pilih fitur dan target, lalu evaluasi model MELBA pada data pengujian yang dipisahkan." action={<span className="version-chip"><ChartScatter size={14} /> MELBA · {MELBA_VERSION}</span>} />
       <div className="studio-grid">
         <div className="studio-left">
           <Card className="upload-card">
@@ -563,7 +563,7 @@ function RegressionStudio() {
         </div>
         <div className="studio-right">
           <CsvGuide />
-          <Card className="engine-info-card"><span className="engine-info-icon"><BrainCircuit size={20} /></span><h3>MELBA Mesin Regresi</h3><p>Fitur yang ditawarkan mengikuti kode sumber model MELBA v{MELBA_VERSION}.</p><div className="engine-config-list"><span><Check size={14} /> Huber Regression + L2</span><span><Check size={14} /> Solver GD · SGD · Adam</span><span><Check size={14} /> Early stopping</span><span><Check size={14} /> Validasi silang k-fold</span><span><Check size={14} /> Bobot pentingnya fitur</span><span><Check size={14} /> Model tersimpan sebagai JSON</span></div><a href="https://github.com/NezzyGremory/MELBA/blob/main/docs/training.md" target="_blank" rel="noreferrer">Panduan pelatihan MELBA <ArrowUpRight size={14} /></a></Card>
+          <Card className="engine-info-card"><span className="engine-info-icon"><ChartScatter size={20} /></span><h3>MELBA Mesin Regresi</h3><p>Fitur yang ditawarkan mengikuti kode sumber model MELBA v{MELBA_VERSION}.</p><div className="engine-config-list"><span><Check size={14} /> Huber Regression + L2</span><span><Check size={14} /> Solver GD · SGD · Adam</span><span><Check size={14} /> Early stopping</span><span><Check size={14} /> Validasi silang k-fold</span><span><Check size={14} /> Bobot pentingnya fitur</span><span><Check size={14} /> Model tersimpan sebagai JSON</span></div><a href="https://github.com/NezzyGremory/MELBA/blob/main/docs/training.md" target="_blank" rel="noreferrer">Panduan pelatihan MELBA <ArrowUpRight size={14} /></a></Card>
           <Card className="split-card"><div><span className="split-icon"><ShieldCheck size={16} /></span><b>Evaluasi data uji terpisah</b></div><p>Data dibagi dengan <code>train_test_split</code> MELBA secara konsisten agar hasilnya dapat diulang. Model hanya dilatih pada data latih; semua metrik diukur di data uji.</p><small>Minimal 2 baris pada setiap pembagian data ({minimumRows} baris untuk proporsi saat ini).</small></Card>
         </div>
       </div>
@@ -1389,7 +1389,7 @@ function About() {
         <div className="quick-grid">
           <Link to="/app/pricing" className="quick-link"><span><BriefcaseBusiness size={17} /></span><b>Hitung BEP & harga jual</b><ArrowUpRight size={14} /></Link>
           <Link to="/app/economics" className="quick-link"><span><Calculator size={17} /></span><b>Jelajahi fungsi bisnis</b><ArrowUpRight size={14} /></Link>
-          <Link to="/app/regression" className="quick-link"><span><BrainCircuit size={17} /></span><b>Analisis data historis</b><ArrowUpRight size={14} /></Link>
+          <Link to="/app/regression" className="quick-link"><span><ChartScatter size={17} /></span><b>Analisis data historis</b><ArrowUpRight size={14} /></Link>
         </div>
       </Card>
       <Card className="team-card">
