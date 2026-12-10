@@ -502,7 +502,7 @@ function RegressionStudio() {
 
   return (
     <div className="page-stack">
-      <PageTitle eyebrow="MESIN REGRESI" title="Regression Studio" description="Unggah data historis, pilih fitur dan target, lalu evaluasi model MELBA pada data pengujian yang dipisahkan." action={<span className="version-chip"><ChartScatter size={14} /> MELBA · {MELBA_VERSION}</span>} />
+      <PageTitle eyebrow="MESIN REGRESI" title="Regression Studio" description="Unggah data historis, pilih fitur dan target, lalu evaluasi model MELBA pada data pengujian yang dipisahkan." />
       <div className="studio-grid">
         <div className="studio-left">
           <Card className="upload-card">
@@ -1351,7 +1351,6 @@ function About() {
         eyebrow="INFORMASI PROYEK"
         title="Tentang MELBA"
         description="Latar belakang, manfaat, sasaran pengguna, dan batasan aplikasi pembelajaran ini."
-        action={<a className="version-chip" href="https://github.com/NezzyGremory/MELBA" target="_blank" rel="noreferrer"><Github size={14} /> Buka repositori <ExternalLink size={12} /></a>}
       />
       <Card className="about-hero">
         <img className="about-monogram" src={melbaLogo} alt="Logo MELBA" />
