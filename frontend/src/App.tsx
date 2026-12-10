@@ -94,7 +94,7 @@ const navItems = [
 const teamMembers = [
   { name: "Sifa Aurahman", photo: sifaAurahmanPhoto, role: "Pengembang Web (Web Developer)", contribution: "Merancang dan membangun sistem aplikasi berbasis web." },
   { name: "Abdul Muhis", photo: abdulMuhisPhoto, role: "Pengembang Model (ML Engineer)", contribution: "Mengolah data, melatih, dan menguji model machine learning." },
-  { name: "Muhammad Rif'an", photo: muhammadRifanPhoto, role: "Penyusun Laporan", contribution: "Menyusun struktur penulisan, dokumentasi, dan analisis hasil laporan." },
+  { name: "Muhammad Rif'an", photo: muhammadRifanPhoto, role: "Arsitek Model (Model Architect)", contribution: "Merancang susunan rumus dan lapisan perhitungan pada model." },
   { name: "Abdul Muhyi", photo: abdulMuhyiPhoto, role: "Penyusun Laporan", contribution: "Menyusun tinjauan pustaka, merapikan tata bahasa, dan finalisasi laporan." },
 ];
 
@@ -196,7 +196,6 @@ function Landing() {
         <div className="hero-glow hero-glow-a" /><div className="hero-glow hero-glow-b" />
         <div className="hero-inner">
           <div className="hero-copy">
-            <div className="hero-chip"><Calculator size={13} /> MATEMATIKA BISNIS, DENGAN CARA BARU</div>
             <h1>Memahami bisnis<br />melalui <span>matematika.</span></h1>
             <p>Platform pembelajaran interaktif yang menggabungkan analisis regresi dengan perhitungan ekonomi, sehingga data bisnis lebih mudah dianalisis, dipahami, dan dijelaskan.</p>
             <div className="hero-buttons"><a className="hero-button hero-button-primary" href="#features">Jelajahi fitur <ArrowRight size={16} /></a><button className="hero-button hero-button-secondary" onClick={() => navigate("/app")}>Mulai analisis <ArrowUpRight size={16} /></button></div>
@@ -277,7 +276,7 @@ function Overview() {
   return (
     <div className="page-stack">
       <PageTitle eyebrow="MELBA WORKSPACE" title="Memahami bisnis melalui matematika." description="Ruang belajar dan eksperimen untuk Machine Learning dan matematika bisnis." />
-      <div className="welcome-panel"><div className="welcome-copy"><span className="welcome-label"><BookOpen size={13} /> IKHTISAR PLATFORM</span><h2>Dari pola data<br />ke pemahaman bisnis.</h2><p>Mulai dengan data historis atau coba fungsi ekonomi secara terpisah. Hasil dihitung oleh backend menggunakan library MELBA.</p><Link className="welcome-action" to="/app/regression">Buka Regression Studio <ArrowRight size={15} /></Link></div><div className="welcome-art" aria-hidden="true"><div className="welcome-orbit orbit-a" /><div className="welcome-orbit orbit-b" /><div className="welcome-core"><img className="welcome-logo" src={melbaLogo} alt="" /></div><div className="art-node node-top"><BrainCircuit size={18} /></div><div className="art-node node-bottom"><Calculator size={18} /></div></div></div>
+      <div className="welcome-panel"><div className="welcome-copy"><h2>Dari pola data<br />ke pemahaman bisnis.</h2><p>Mulai dengan data historis atau coba fungsi ekonomi secara terpisah. Hasil dihitung oleh backend menggunakan library MELBA.</p><Link className="welcome-action" to="/app/regression">Buka Regression Studio <ArrowRight size={15} /></Link></div><div className="welcome-art" aria-hidden="true"><div className="welcome-orbit orbit-a" /><div className="welcome-orbit orbit-b" /><div className="welcome-core"><img className="welcome-logo" src={melbaLogo} alt="" /></div><div className="art-node node-top"><BrainCircuit size={18} /></div><div className="art-node node-bottom"><Calculator size={18} /></div></div></div>
       <div className="section-title-row"><div><h2>Jelajahi mesin</h2><p>Pilih ruang kerja sesuai yang ingin dipelajari.</p></div><span className="section-count">02 MESIN</span></div>
       <div className="overview-engines"><Link to="/app/regression" className="overview-engine"><span className="overview-engine-icon"><BrainCircuit /></span><div><small>MESIN REGRESI</small><h3>Regression Studio</h3><p>Unggah CSV, tentukan fitur, latih model, dan lihat metrik dari data pengujian.</p><span className="engine-link">Buka studio <ArrowRight size={14} /></span></div><ArrowUpRight className="engine-corner" size={18} /></Link><Link to="/app/economics" className="overview-engine"><span className="overview-engine-icon icon-electric"><Calculator /></span><div><small>MATEMATIKA BISNIS</small><h3>Kalkulator Ekonomi</h3><p>Hitung fungsi pasar, biaya, pendapatan, turunan, profit, dan elastisitas.</p><span className="engine-link">Buka kalkulator <ArrowRight size={14} /></span></div><ArrowUpRight className="engine-corner" size={18} /></Link></div>
       <div className="section-title-row"><div><h2>Akses cepat</h2><p>Buka kalkulator BEP, materi pembelajaran, dan alat pengujian.</p></div></div>
