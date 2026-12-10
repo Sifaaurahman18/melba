@@ -482,12 +482,9 @@ a { color: inherit; text-decoration: none; }
 .formula-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .formula-list > span { padding: 4px 10px; border-radius: 5px; color: #1b2a43; background: #f2f6fc; font-size: 13px; line-height: 1.6; }
 
-/* Cek perhitungan: penjelasan mode */
-.mode-explain { display: grid; gap: 8px; margin: 12px 0; }
-.mode-explain > div { padding: 9px 11px; border: 1px solid #e6ebf2; border-radius: 6px; color: #7a889c; background: #fff; }
-.mode-explain > div.mode-explain-active { border-color: #bdd2f5; color: #45618a; background: #f6f9ff; }
-.mode-explain b { display: block; margin-bottom: 2px; color: #1b2a43; font-size: 13px; }
-.mode-explain p { margin: 0; font-size: 12px; line-height: 1.55; }
+/* Cek perhitungan: pengantar */
+.testing-intro { margin: -4px 0 14px; color: #5b6a80; font-size: 13px; line-height: 1.6; }
+.test-list-title { display: block; margin: 16px 0 8px; color: #8a98aa; font: 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 
 @media (max-width: 640px) {
   .quick-grid { grid-template-columns: 1fr; }
